@@ -8,7 +8,24 @@
   const LAST_UPDATED = document.getElementById("last-updated");
   const LOCATION_META = document.getElementById("location-meta");
   const FOV_META = document.getElementById("fov-meta");
+  const FOOTER_NOTE = document.getElementById("footer-note");
+  const MODE_PILL_AWAY = document.getElementById("mode-pill-away");
   const NV_TOGGLE = document.getElementById("night-vision-toggle");
+
+  const AWAY_TOGGLE = document.getElementById("away-toggle");
+  const AWAY_PANEL = document.getElementById("away-panel");
+  const AWAY_QUERY = document.getElementById("away-query");
+  const AWAY_SEARCH_BTN = document.getElementById("away-search-btn");
+  const AWAY_GPS_BTN = document.getElementById("away-gps-btn");
+  const AWAY_RESULTS = document.getElementById("away-results");
+  const AWAY_PRESETS = document.getElementById("away-presets");
+  const AWAY_MIN_ALT = document.getElementById("away-min-alt");
+  const AWAY_RESET_BTN = document.getElementById("away-reset-btn");
+  const AWAY_STATUS = document.getElementById("away-status");
+
+  const AWAY_STORAGE_KEY = "dwarf3_away_config";
+  let homeData = null;
+  let activeAwayConfig = null;
 
   function escapeHtml(value) {
     return String(value ?? "")
@@ -50,7 +67,7 @@
       .join("");
   }
 
-  function renderDeepSkyTarget(target) {
+  function renderDeepSkyTarget(target, minAlt) {
     const isEmission = String(target.category || "").startsWith("Emission");
     const typeClass = isEmission ? "pill-emission" : "pill-broadband";
     const mosaicBadge = target.mosaic_recommended
@@ -71,7 +88,7 @@
           </div>
         </div>
         <div class="target-specs">
-          <div class="target-spec-line">Rise/Set ≥30°: <strong>${escapeHtml(target.rise_above_min)} – ${escapeHtml(target.set_below_min)}</strong></div>
+          <div class="target-spec-line">Rise/Set ≥${escapeHtml(minAlt)}°: <strong>${escapeHtml(target.rise_above_min)} – ${escapeHtml(target.set_below_min)}</strong></div>
           <div class="target-spec-line">Peak Alt: <strong>${escapeHtml(target.peak_alt_deg)}°</strong> (${escapeHtml(target.peak_time)})</div>
           <div class="target-spec-line">Best Window: <strong>${escapeHtml(target.best_window)}</strong></div>
           <div class="target-spec-line">Moon Sep: <strong>${escapeHtml(target.moon_separation_deg)}°</strong> · Size ${escapeHtml(target.size_arcmin)}</div>
@@ -116,7 +133,7 @@
     `;
   }
 
-  function renderNightCard(night) {
+  function renderNightCard(night, minAlt) {
     const dsBand = getScoreBand(night.deep_sky.score);
     const lnBand = getScoreBand(night.lunar.score);
 
@@ -153,8 +170,8 @@
 
     const targetsHtml =
       night.targets && night.targets.length > 0
-        ? night.targets.map(renderDeepSkyTarget).join("")
-        : `<p class="metric-sub">No catalog targets cleared ≥30° for at least 1 hour during darkness.</p>`;
+        ? night.targets.map((t) => renderDeepSkyTarget(t, minAlt)).join("")
+        : `<p class="metric-sub">No catalog targets cleared ≥${escapeHtml(minAlt)}° for at least 1 hour during darkness.</p>`;
 
     const lunarTargetHtml = renderLunarTarget(night.lunar_target, night.moon);
 
@@ -237,7 +254,7 @@
         </div>
 
         <section aria-label="Top Deep-Sky Targets">
-          <h3 class="section-heading">Top Deep-Sky Targets (≥30° Floor)</h3>
+          <h3 class="section-heading">Top Deep-Sky Targets (≥${escapeHtml(minAlt)}° Floor)</h3>
           <div class="targets-list">${targetsHtml}</div>
         </section>
 
@@ -266,12 +283,311 @@
       .join("");
   }
 
+  function renderForecastData(data) {
+    ERROR_BANNER.classList.add("hidden");
+    const minAlt = Number(data.min_altitude_deg ?? 30);
+    if (data.location) {
+      LOCATION_META.textContent = `${data.location.name} (${data.location.latitude}°, ${data.location.longitude}° · ${data.location.elevation_m}m) · ≥${minAlt}° Horizon Floor · ${data.location.timezone_label}`;
+    }
+    if (data.hardware) {
+      FOV_META.textContent = `FOV ${data.hardware.fov_deg} (${data.hardware.fov_arcmin})`;
+    }
+    LAST_UPDATED.textContent = data.generated_at_display || data.generated_at_iso || "Unknown";
+
+    const isAway = Boolean(data.is_away);
+    MODE_PILL_AWAY.classList.toggle("hidden", !isAway);
+    if (FOOTER_NOTE) {
+      const tzLabel = data.location ? data.location.timezone_label : "AEST (UTC+10)";
+      FOOTER_NOTE.textContent = isAway
+        ? `Live forecast via Open-Meteo (8-day hourly) · Browser ephemeris via Astronomy Engine · All times ${tzLabel}`
+        : `Weather via Open-Meteo (8-day hourly model) · Ephemeris via PyEphem · All times ${tzLabel}`;
+    }
+
+    renderWeekStrip(data.nights);
+    NIGHTS_GRID.innerHTML = data.nights.map((n) => renderNightCard(n, minAlt)).join("");
+  }
+
   function showError(message) {
     ERROR_DETAIL.textContent = message;
     ERROR_BANNER.classList.remove("hidden");
     NIGHTS_GRID.innerHTML = "";
     WEEK_STRIP.innerHTML = "";
     LAST_UPDATED.textContent = "Unavailable";
+  }
+
+  function setAwayStatus(message, isError = false) {
+    AWAY_STATUS.textContent = message || "";
+    AWAY_STATUS.classList.toggle("is-error", Boolean(isError));
+  }
+
+  function setAwayBusy(busy) {
+    AWAY_SEARCH_BTN.disabled = busy;
+    AWAY_GPS_BTN.disabled = busy;
+    AWAY_MIN_ALT.disabled = busy;
+  }
+
+  function setAwayUiOpen(open) {
+    AWAY_PANEL.classList.toggle("hidden", !open);
+    AWAY_TOGGLE.setAttribute("aria-pressed", open ? "true" : "false");
+    AWAY_TOGGLE.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+
+  function saveAwayConfig(config) {
+    activeAwayConfig = { ...config };
+    try {
+      window.localStorage.setItem(AWAY_STORAGE_KEY, JSON.stringify(activeAwayConfig));
+    } catch (_err) {
+      // Ignore storage failures in private browsing
+    }
+  }
+
+  function loadSavedAwayConfig() {
+    try {
+      const raw = window.localStorage.getItem(AWAY_STORAGE_KEY);
+      if (!raw) {
+        return null;
+      }
+      const parsed = JSON.parse(raw);
+      if (parsed && Number.isFinite(Number(parsed.latitude)) && Number.isFinite(Number(parsed.longitude))) {
+        return parsed;
+      }
+    } catch (_err) {
+      // Ignore malformed storage
+    }
+    return null;
+  }
+
+  function clearAwayConfig() {
+    activeAwayConfig = null;
+    try {
+      window.localStorage.removeItem(AWAY_STORAGE_KEY);
+    } catch (_err) {
+      // Ignore storage errors
+    }
+  }
+
+  async function applyAwayLocation(config) {
+    if (!window.Dwarf3Away) {
+      setAwayStatus("Away mode engine failed to load.", true);
+      return;
+    }
+    const minAlt = Number(config.min_altitude_deg ?? AWAY_MIN_ALT.value ?? 15);
+    AWAY_MIN_ALT.value = String(minAlt);
+    const normalized = {
+      name: config.name || `${Number(config.latitude).toFixed(4)}, ${Number(config.longitude).toFixed(4)}`,
+      latitude: Number(config.latitude),
+      longitude: Number(config.longitude),
+      elevation_m: config.elevation_m,
+      min_altitude_deg: minAlt,
+    };
+
+    setAwayBusy(true);
+    setAwayStatus(`Calculating 7-night forecast for ${normalized.name}…`);
+    AWAY_RESULTS.classList.add("hidden");
+    AWAY_RESULTS.innerHTML = "";
+
+    try {
+      const forecast = await window.Dwarf3Away.buildAwayForecast(normalized);
+      saveAwayConfig(normalized);
+      renderForecastData(forecast);
+      setAwayStatus(`Live Away forecast active: ${forecast.location.name} (≥${minAlt}° floor).`);
+    } catch (err) {
+      setAwayStatus(
+        `Could not compute Away forecast (${err && err.message ? err.message : String(err)}).`,
+        true
+      );
+    } finally {
+      setAwayBusy(false);
+    }
+  }
+
+  function renderAwayPresets() {
+    if (!window.Dwarf3Away || !AWAY_PRESETS) {
+      return;
+    }
+    AWAY_PRESETS.innerHTML = window.Dwarf3Away.SEQ_PRESETS.map(
+      (preset, idx) =>
+        `<button type="button" class="preset-chip" data-preset-idx="${idx}">${escapeHtml(preset.short_name || preset.name)}</button>`
+    ).join("");
+
+    AWAY_PRESETS.addEventListener("click", (evt) => {
+      const btn = evt.target.closest("[data-preset-idx]");
+      if (!btn) {
+        return;
+      }
+      const preset = window.Dwarf3Away.SEQ_PRESETS[Number(btn.dataset.presetIdx)];
+      if (!preset) {
+        return;
+      }
+      AWAY_QUERY.value = preset.name;
+      applyAwayLocation({
+        name: preset.name,
+        latitude: preset.latitude,
+        longitude: preset.longitude,
+        elevation_m: preset.elevation_m,
+        min_altitude_deg: Number(AWAY_MIN_ALT.value || preset.min_altitude_deg || 15),
+      });
+    });
+  }
+
+  function renderSearchResults(results) {
+    if (!results || results.length === 0) {
+      AWAY_RESULTS.innerHTML = `<span class="away-status">No matching places found. Try a nearby town or paste "lat, lon".</span>`;
+      AWAY_RESULTS.classList.remove("hidden");
+      return;
+    }
+
+    AWAY_RESULTS.innerHTML = results
+      .map(
+        (loc, idx) =>
+          `<button type="button" class="result-chip" data-result-idx="${idx}">${escapeHtml(loc.display_name)}</button>`
+      )
+      .join("");
+    AWAY_RESULTS.classList.remove("hidden");
+
+    AWAY_RESULTS.onclick = (evt) => {
+      const btn = evt.target.closest("[data-result-idx]");
+      if (!btn) {
+        return;
+      }
+      const loc = results[Number(btn.dataset.resultIdx)];
+      if (!loc) {
+        return;
+      }
+      AWAY_QUERY.value = loc.display_name;
+      applyAwayLocation({
+        name: loc.display_name,
+        latitude: loc.latitude,
+        longitude: loc.longitude,
+        elevation_m: loc.elevation_m,
+        min_altitude_deg: Number(AWAY_MIN_ALT.value || 15),
+      });
+    };
+  }
+
+  async function handleSearch() {
+    if (!window.Dwarf3Away) {
+      return;
+    }
+    const raw = AWAY_QUERY.value.trim();
+    if (!raw) {
+      setAwayStatus('Enter a town name or coordinates like "-28.04, 152.55".', true);
+      return;
+    }
+
+    const parsedCoords = window.Dwarf3Away.parseLatLon(raw);
+    if (parsedCoords) {
+      await applyAwayLocation({
+        name: `Custom (${parsedCoords.latitude}°, ${parsedCoords.longitude}°)`,
+        latitude: parsedCoords.latitude,
+        longitude: parsedCoords.longitude,
+        elevation_m: undefined,
+        min_altitude_deg: Number(AWAY_MIN_ALT.value || 15),
+      });
+      return;
+    }
+
+    setAwayBusy(true);
+    setAwayStatus(`Searching places matching "${raw}"…`);
+    try {
+      const results = await window.Dwarf3Away.searchLocations(raw);
+      if (results.length === 1) {
+        const only = results[0];
+        AWAY_QUERY.value = only.display_name;
+        await applyAwayLocation({
+          name: only.display_name,
+          latitude: only.latitude,
+          longitude: only.longitude,
+          elevation_m: only.elevation_m,
+          min_altitude_deg: Number(AWAY_MIN_ALT.value || 15),
+        });
+      } else {
+        renderSearchResults(results);
+        setAwayStatus(results.length > 0 ? "Select a matching location below:" : "");
+      }
+    } catch (err) {
+      setAwayStatus(
+        `Location search failed (${err && err.message ? err.message : String(err)}).`,
+        true
+      );
+    } finally {
+      setAwayBusy(false);
+    }
+  }
+
+  function handleGps() {
+    if (!navigator.geolocation) {
+      setAwayStatus("Browser GPS geolocation is unavailable on this device.", true);
+      return;
+    }
+    setAwayBusy(true);
+    setAwayStatus("Requesting phone GPS coordinates…");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = Number(pos.coords.latitude.toFixed(4));
+        const lon = Number(pos.coords.longitude.toFixed(4));
+        const elev = Number.isFinite(pos.coords.altitude)
+          ? Math.round(pos.coords.altitude)
+          : undefined;
+        AWAY_QUERY.value = `${lat}, ${lon}`;
+        applyAwayLocation({
+          name: `GPS (${lat}°, ${lon}°)`,
+          latitude: lat,
+          longitude: lon,
+          elevation_m: elev,
+          min_altitude_deg: Number(AWAY_MIN_ALT.value || 15),
+        });
+      },
+      (geoErr) => {
+        setAwayBusy(false);
+        setAwayStatus(`GPS unavailable: ${geoErr.message}`, true);
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+    );
+  }
+
+  async function resetToHome() {
+    clearAwayConfig();
+    setAwayUiOpen(false);
+    setAwayStatus("");
+    AWAY_RESULTS.classList.add("hidden");
+    AWAY_RESULTS.innerHTML = "";
+    if (homeData) {
+      renderForecastData(homeData);
+      return;
+    }
+    await fetchHomeForecast();
+  }
+
+  function setupAwayControls() {
+    renderAwayPresets();
+
+    AWAY_TOGGLE.addEventListener("click", () => {
+      const isCurrentlyOpen = !AWAY_PANEL.classList.contains("hidden");
+      setAwayUiOpen(!isCurrentlyOpen);
+      if (!isCurrentlyOpen && !activeAwayConfig) {
+        setAwayStatus("Pick a dark-sky preset, search a town, paste lat/lon, or tap Use GPS.");
+      }
+    });
+
+    AWAY_SEARCH_BTN.addEventListener("click", handleSearch);
+    AWAY_QUERY.addEventListener("keydown", (evt) => {
+      if (evt.key === "Enter") {
+        evt.preventDefault();
+        handleSearch();
+      }
+    });
+    AWAY_GPS_BTN.addEventListener("click", handleGps);
+    AWAY_RESET_BTN.addEventListener("click", resetToHome);
+
+    AWAY_MIN_ALT.addEventListener("change", () => {
+      if (activeAwayConfig) {
+        applyAwayLocation({
+          ...activeAwayConfig,
+          min_altitude_deg: Number(AWAY_MIN_ALT.value || 15),
+        });
+      }
+    });
   }
 
   function setupNightVisionToggle() {
@@ -287,33 +603,40 @@
     });
   }
 
+  async function fetchHomeForecast() {
+    let resp = await fetch(`./data.json?t=${Date.now()}`, { cache: "no-store" });
+    if (!resp.ok) {
+      resp = await fetch("./data.json", { cache: "no-store" });
+    }
+    if (!resp.ok) {
+      throw new Error(`HTTP ${resp.status} ${resp.statusText}`);
+    }
+    const data = await resp.json();
+    if (!data || !Array.isArray(data.nights) || data.nights.length === 0) {
+      throw new Error("Forecast JSON is missing the 7-night schedule.");
+    }
+    homeData = data;
+    renderForecastData(data);
+    return data;
+  }
+
   async function init() {
     setupNightVisionToggle();
+    setupAwayControls();
+
+    const savedAway = loadSavedAwayConfig();
     try {
-      let resp = await fetch(`./data.json?t=${Date.now()}`, { cache: "no-store" });
-      if (!resp.ok) {
-        resp = await fetch("./data.json", { cache: "no-store" });
-      }
-      if (!resp.ok) {
-        throw new Error(`HTTP ${resp.status} ${resp.statusText}`);
-      }
-      const data = await resp.json();
-      if (!data || !Array.isArray(data.nights) || data.nights.length === 0) {
-        throw new Error("Forecast JSON is missing the 7-night schedule.");
-      }
-
-      if (data.location) {
-        LOCATION_META.textContent = `${data.location.name} (${data.location.latitude}°, ${data.location.longitude}° · ${data.location.elevation_m}m) · ≥${data.min_altitude_deg}° Horizon Floor · ${data.location.timezone_label}`;
-      }
-      if (data.hardware) {
-        FOV_META.textContent = `FOV ${data.hardware.fov_deg} (${data.hardware.fov_arcmin})`;
-      }
-      LAST_UPDATED.textContent = data.generated_at_display || data.generated_at_iso || "Unknown";
-
-      renderWeekStrip(data.nights);
-      NIGHTS_GRID.innerHTML = data.nights.map(renderNightCard).join("");
+      await fetchHomeForecast();
     } catch (err) {
-      showError(`Could not load ./data.json (${err && err.message ? err.message : String(err)}).`);
+      if (!savedAway) {
+        showError(`Could not load ./data.json (${err && err.message ? err.message : String(err)}).`);
+      }
+    }
+
+    if (savedAway) {
+      setAwayUiOpen(true);
+      AWAY_QUERY.value = savedAway.name || `${savedAway.latitude}, ${savedAway.longitude}`;
+      await applyAwayLocation(savedAway);
     }
   }
 

@@ -8,7 +8,8 @@ Static 7-night astrophotography planner for a **DWARFLAB DWARF 3** smart telesco
   - **Deep-Sky (100 pts)**: Cloud Cover weighted 2× low / 1.5× mid / 1× high (40), Moon Interference & Target Separation (25), Astronomical Darkness -18° (15), Dew Spread (10), Wind (10).
   - **Lunar (100 pts)**: Phase Relief & Perigee Diameter Bonus (40), Evening Altitude & Duration above 30° before 01:00 AEST (30), Cloud Cover (20), Atmospheric Steadiness (10).
 - **Automated Alerts**: `"Pivot to Moon"` badge when Deep-Sky < 60 and Lunar ≥ 70; `"Enable DWARF 3 Lens Defogger"` when dew-point spread < 3°C.
-- **Curated Southern-Sky Catalog**: 18 targets ranked nightly by peak altitude above `MIN_ALTITUDE = 30°`, dark-hour window, and Moon separation, with **Duo-Band** vs **Astro (VIS)** filter recommendations, DWARF 3 starting points, and automatic mosaic flagging (`2.93° × 1.65°` / `175.8' × 99.0'` FOV, 85% threshold).
+- **Curated Southern-Sky Catalog**: 18 targets in [targets.json](targets.json) ranked nightly by peak altitude above `MIN_ALTITUDE = 30°`, dark-hour window, and Moon separation, with **Duo-Band** vs **Astro (VIS)** filter recommendations, DWARF 3 starting points, and automatic mosaic flagging (`2.93° × 1.65°` / `175.8' × 99.0'` FOV, 85% threshold).
+- **Away from Home Mode**: Header toggle supporting phone GPS (`navigator.geolocation`), keyless Open-Meteo town search or pasted `lat, lon` coordinates, 1-tap SEQ dark-sky presets (Lake Moogerah, Wivenhoe, Girraween, Bunya Mountains, North Stradbroke), and a field-adjustable `10°–30°` horizon floor powered in-browser by `astronomy.browser.min.js` + `away.js`.
 - **Daily GitHub Actions Refresh**: `.github/workflows/update.yml` runs daily at `06:00 UTC` (16:00 AEST) + `workflow_dispatch`, refreshes `data.json`, and deploys to GitHub Pages.
 
 ## Customizing Minimum Horizon Floor

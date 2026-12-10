@@ -108,19 +108,61 @@ h1 {
   color: var(--muted);
 }
 
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+.away-toggle,
 .nv-toggle {
   display: inline-flex;
   align-items: center;
   gap: 7px;
+  min-height: 36px;
   padding: 8px 12px;
   border-radius: 999px;
-  border: 1px solid rgba(232, 98, 70, 0.45);
-  background: rgba(232, 98, 70, 0.12);
-  color: #ffb199;
   font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
+}
+
+.away-toggle {
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  background: rgba(245, 158, 11, 0.12);
+  color: #fde68a;
+}
+
+.away-toggle[aria-pressed="true"] {
+  background: rgba(245, 158, 11, 0.25);
+  border-color: #fbbf24;
+  color: #fef3c7;
+}
+
+.away-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-amber);
+}
+
+.nv-toggle {
+  border: 1px solid rgba(232, 98, 70, 0.45);
+  background: rgba(232, 98, 70, 0.12);
+  color: #ffb199;
 }
 
 .nv-toggle[aria-pressed="true"] {
@@ -134,6 +176,183 @@ h1 {
   height: 8px;
   border-radius: 50%;
   background: var(--accent-red);
+}
+
+.away-panel {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--surface-inner);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.away-form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.away-input {
+  flex: 1 1 200px;
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--surface-elevated);
+  color: var(--text);
+  font-size: 0.86rem;
+}
+
+.away-input::placeholder {
+  color: var(--muted);
+}
+
+.away-btn {
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--surface-elevated);
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.away-btn:hover,
+.away-btn:focus-visible {
+  border-color: var(--accent-amber);
+  outline: none;
+}
+
+.away-btn:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.away-btn-primary {
+  border-color: rgba(245, 158, 11, 0.55);
+  background: rgba(245, 158, 11, 0.16);
+  color: #fde68a;
+}
+
+.away-btn-reset {
+  border-color: rgba(232, 98, 70, 0.45);
+  background: rgba(232, 98, 70, 0.12);
+  color: #fecaca;
+}
+
+.away-results,
+.away-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.away-presets-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.away-row-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.preset-chip,
+.result-chip {
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.preset-chip:hover,
+.result-chip:hover {
+  border-color: var(--accent-amber);
+}
+
+.result-chip {
+  border-color: rgba(56, 189, 248, 0.45);
+  background: rgba(56, 189, 248, 0.1);
+  color: #e0f2fe;
+}
+
+.away-controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.away-floor-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.away-select {
+  min-height: 38px;
+  padding: 6px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--surface-elevated);
+  color: var(--text);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.away-status {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  min-height: 1.1em;
+}
+
+.away-status.is-error {
+  color: #fca5a5;
+}
+
+.mode-pill-away {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(251, 191, 36, 0.65);
+  background: rgba(245, 158, 11, 0.2);
+  color: #fde68a;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+body.red-night-vision .away-toggle,
+body.red-night-vision .away-btn,
+body.red-night-vision .preset-chip,
+body.red-night-vision .result-chip,
+body.red-night-vision .mode-pill-away {
+  color: var(--text);
+  border-color: var(--border);
+  background: var(--surface-elevated);
 }
 
 .status-row {

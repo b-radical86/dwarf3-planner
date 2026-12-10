@@ -61,7 +61,7 @@ jobs:
       - name: Stage static site artifact
         run: |
           mkdir -p _site
-          cp index.html style.css app.js data.json _site/
+          cp index.html style.css app.js away.js astronomy.browser.min.js targets.json data.json _site/
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5

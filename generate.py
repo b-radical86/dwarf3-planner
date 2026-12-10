@@ -29,190 +29,20 @@ DWARF3_FOV_MINOR_ARCMIN = 99.0   # 1.65°
 MOSAIC_FILL_THRESHOLD = 0.85     # Flag mosaic if major > 149.43' or minor > 84.15'
 
 OPEN_METEO_URL = "https://api.open-meteo.com/v1/forecast"
-OUTPUT_PATH = Path(__file__).resolve().parent / "data.json"
+BASE_DIR = Path(__file__).resolve().parent
+TARGETS_PATH = BASE_DIR / "targets.json"
+OUTPUT_PATH = BASE_DIR / "data.json"
 
-TARGETS: list[dict[str, Any]] = [
-    {
-        "name": "Orion Nebula",
-        "catalog_id": "M42",
-        "category": "Emission",
-        "ra": "05:35:17",
-        "dec": "-05:23:28",
-        "size_arcmin": (85, 60),
-        "magnitude": 4.0,
-        "starting_point": "Starting point: 15s subs · Gain 60 · 45–60 min total",
-    },
-    {
-        "name": "Carina Nebula",
-        "catalog_id": "NGC 3372",
-        "category": "Emission",
-        "ra": "10:45:08",
-        "dec": "-59:52:04",
-        "size_arcmin": (120, 120),
-        "magnitude": 1.0,
-        "starting_point": "Starting point: 30s subs · Gain 60 · 90–120 min total",
-    },
-    {
-        "name": "Tarantula Nebula",
-        "catalog_id": "NGC 2070",
-        "category": "Emission",
-        "ra": "05:38:38",
-        "dec": "-69:05:42",
-        "size_arcmin": (40, 25),
-        "magnitude": 8.0,
-        "starting_point": "Starting point: 30s subs · Gain 70 · 60–90 min total",
-    },
-    {
-        "name": "Pleiades",
-        "catalog_id": "M45",
-        "category": "Broadband",
-        "ra": "03:47:24",
-        "dec": "+24:07:00",
-        "size_arcmin": (110, 110),
-        "magnitude": 1.6,
-        "starting_point": "Starting point: 30s subs · Gain 60 · 90 min total",
-    },
-    {
-        "name": "Omega Centauri",
-        "catalog_id": "NGC 5139",
-        "category": "Broadband/Cluster",
-        "ra": "13:26:47",
-        "dec": "-47:28:46",
-        "size_arcmin": (36, 36),
-        "magnitude": 3.9,
-        "starting_point": "Starting point: 15s subs · Gain 60 · 45 min total",
-    },
-    {
-        "name": "47 Tucanae",
-        "catalog_id": "NGC 104",
-        "category": "Broadband/Cluster",
-        "ra": "00:24:05",
-        "dec": "-72:04:53",
-        "size_arcmin": (31, 31),
-        "magnitude": 4.0,
-        "starting_point": "Starting point: 15s subs · Gain 60 · 45 min total",
-    },
-    {
-        "name": "Jewel Box",
-        "catalog_id": "NGC 4755",
-        "category": "Broadband/Cluster",
-        "ra": "12:53:37",
-        "dec": "-60:21:24",
-        "size_arcmin": (10, 10),
-        "magnitude": 4.2,
-        "starting_point": "Starting point: 15s subs · Gain 60 · 30–45 min total",
-    },
-    {
-        "name": "Lagoon Nebula",
-        "catalog_id": "M8",
-        "category": "Emission",
-        "ra": "18:03:37",
-        "dec": "-24:23:12",
-        "size_arcmin": (90, 40),
-        "magnitude": 6.0,
-        "starting_point": "Starting point: 30s subs · Gain 70 · 60–90 min total",
-    },
-    {
-        "name": "Trifid Nebula",
-        "catalog_id": "M20",
-        "category": "Emission",
-        "ra": "18:02:23",
-        "dec": "-23:01:48",
-        "size_arcmin": (28, 28),
-        "magnitude": 6.3,
-        "starting_point": "Starting point: 30s subs · Gain 70 · 60–90 min total",
-    },
-    {
-        "name": "Sculptor Galaxy",
-        "catalog_id": "NGC 253",
-        "category": "Broadband/Galaxy",
-        "ra": "00:47:33",
-        "dec": "-25:17:18",
-        "size_arcmin": (27, 7),
-        "magnitude": 7.2,
-        "starting_point": "Starting point: 30s subs · Gain 70 · 90–120 min total",
-    },
-    {
-        "name": "Helix Nebula",
-        "catalog_id": "NGC 7293",
-        "category": "Emission",
-        "ra": "22:29:38",
-        "dec": "-20:50:14",
-        "size_arcmin": (25, 25),
-        "magnitude": 7.6,
-        "starting_point": "Starting point: 60s subs · Gain 80 · 90–120 min total",
-    },
-    {
-        "name": "Centaurus A",
-        "catalog_id": "NGC 5128",
-        "category": "Broadband/Galaxy",
-        "ra": "13:25:28",
-        "dec": "-43:01:09",
-        "size_arcmin": (25, 20),
-        "magnitude": 6.8,
-        "starting_point": "Starting point: 30s subs · Gain 70 · 90–120 min total",
-    },
-    {
-        "name": "Statue of Liberty Nebula",
-        "catalog_id": "NGC 3576",
-        "category": "Emission",
-        "ra": "11:11:53",
-        "dec": "-61:18:47",
-        "size_arcmin": (25, 20),
-        "magnitude": 9.1,
-        "starting_point": "Starting point: 60s subs · Gain 80 · 90–120 min total",
-    },
-    {
-        "name": "Running Chicken Nebula",
-        "catalog_id": "IC 2944",
-        "category": "Emission",
-        "ra": "11:38:20",
-        "dec": "-63:22:22",
-        "size_arcmin": (75, 50),
-        "magnitude": 4.5,
-        "starting_point": "Starting point: 30s subs · Gain 70 · 60–90 min total",
-    },
-    {
-        "name": "Rosette Nebula",
-        "catalog_id": "NGC 2237",
-        "category": "Emission",
-        "ra": "06:31:55",
-        "dec": "+04:56:34",
-        "size_arcmin": (80, 80),
-        "magnitude": 9.0,
-        "starting_point": "Starting point: 60s subs · Gain 80 · 90–120 min total",
-    },
-    {
-        "name": "Flame & Horsehead Region",
-        "catalog_id": "NGC 2024",
-        "category": "Emission",
-        "ra": "05:41:43",
-        "dec": "-01:51:00",
-        "size_arcmin": (60, 45),
-        "magnitude": 7.2,
-        "starting_point": "Starting point: 60s subs · Gain 80 · 90–120 min total",
-    },
-    {
-        "name": "Eagle Nebula",
-        "catalog_id": "M16",
-        "category": "Emission",
-        "ra": "18:18:48",
-        "dec": "-13:48:24",
-        "size_arcmin": (35, 28),
-        "magnitude": 6.0,
-        "starting_point": "Starting point: 30s subs · Gain 70 · 60–90 min total",
-    },
-    {
-        "name": "Southern Pinwheel Galaxy",
-        "catalog_id": "M83",
-        "category": "Broadband/Galaxy",
-        "ra": "13:37:01",
-        "dec": "-29:51:56",
-        "size_arcmin": (13, 12),
-        "magnitude": 7.5,
-        "starting_point": "Starting point: 30s subs · Gain 70 · 90–120 min total",
-    },
-]
+
+def load_targets() -> list[dict[str, Any]]:
+    raw = json.loads(TARGETS_PATH.read_text(encoding="utf-8"))
+    return [
+        {**entry, "size_arcmin": (int(entry["size_arcmin"][0]), int(entry["size_arcmin"][1]))}
+        for entry in raw
+    ]
+
+
+TARGETS: list[dict[str, Any]] = load_targets()
 
 LUNAR_TERMINATOR_GUIDE: list[tuple[float, float, list[str]]] = [
     (0.0, 1.5, ["Thin crescent limb only — wait 24–48h for Mare Crisium relief"]),
