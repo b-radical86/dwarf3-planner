@@ -9,6 +9,12 @@
 
   const OPEN_METEO_FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
   const OPEN_METEO_GEOCODE_URL = "https://geocoding-api.open-meteo.com/v1/search";
+  const ENSEMBLE_MODELS = [
+    ["ecmwf_ifs025", "ECMWF"],
+    ["icon_seamless", "ICON"],
+    ["gfs_seamless", "GFS"],
+    ["jma_seamless", "JMA"],
+  ];
 
   const DWARF3_FOV_MAJOR_ARCMIN = 175.8;
   const DWARF3_FOV_MINOR_ARCMIN = 99.0;
@@ -288,26 +294,156 @@
     return String(category).startsWith("Emission") ? "Duo-Band" : "Astro (VIS)";
   }
 
+  function computeDsoObstruction(low, mid, high, total = 0.0) {
+    const trans =
+      (1.0 - 1.0 * (low / 100.0)) *
+      (1.0 - 0.95 * (mid / 100.0)) *
+      (1.0 - 0.85 * (high / 100.0));
+    return Math.min(100.0, Math.max(100.0 * (1.0 - trans), 0.85 * total));
+  }
+
+  function computeLunarObstruction(low, mid, high, total = 0.0) {
+    const trans =
+      (1.0 - 1.0 * (low / 100.0)) *
+      (1.0 - 0.85 * (mid / 100.0)) *
+      (1.0 - 0.45 * (high / 100.0));
+    return Math.min(100.0, Math.max(100.0 * (1.0 - trans), 0.5 * total));
+  }
+
+  function blendSortedModels(vals) {
+    if (!vals || vals.length === 0) {
+      return 0.0;
+    }
+    const s = vals.slice().sort((a, b) => a - b);
+    if (s.length === 4) {
+      return 0.1 * s[0] + 0.25 * s[1] + 0.3 * s[2] + 0.35 * s[3];
+    }
+    if (s.length === 3) {
+      return 0.2 * s[0] + 0.35 * s[1] + 0.45 * s[2];
+    }
+    let acc = 0.0;
+    for (const v of s) {
+      acc += v;
+    }
+    return acc / s.length;
+  }
+
   function parseWeatherRecords(payload, tzName) {
     const hourly = payload.hourly;
     const times = hourly.time;
     const records = [];
+
+    function nonNull(varNames, idx) {
+      const out = [];
+      for (const [modelKey] of ENSEMBLE_MODELS) {
+        for (const vName of varNames) {
+          const arr = hourly[`${vName}_${modelKey}`];
+          if (arr && arr[idx] !== null && arr[idx] !== undefined) {
+            out.push(Number(arr[idx]));
+            break;
+          }
+        }
+      }
+      if (out.length === 0) {
+        for (const vName of varNames) {
+          const arr = hourly[vName];
+          if (arr && arr[idx] !== null && arr[idx] !== undefined) {
+            out.push(Number(arr[idx]));
+            break;
+          }
+        }
+      }
+      return out;
+    }
+
     for (let i = 0; i < times.length; i += 1) {
       const [datePart, timePart] = String(times[i]).split("T");
       const [y, m, d] = datePart.split("-").map(Number);
       const [hh, mm] = timePart.split(":").map(Number);
       const dt = zonedTimeToUtc(y, m, d, hh, mm, tzName);
-      const low = Number(hourly.cloudcover_low[i] ?? 0);
-      const mid = Number(hourly.cloudcover_mid[i] ?? 0);
-      const high = Number(hourly.cloudcover_high[i] ?? 0);
-      const temp = Number(hourly.temperature_2m[i]);
-      const dew = Number(hourly.dew_point_2m[i]);
-      const rh = Number(hourly.relative_humidity_2m[i] ?? 0);
-      const wind = Number(hourly.wind_speed_10m[i] ?? 0);
-      const effCloud = Math.min(100.0, (2.0 * low + 1.5 * mid + 1.0 * high) / 4.5);
+
+      const dsoList = [];
+      const lunList = [];
+      const lowList = [];
+      const midList = [];
+      const highList = [];
+      const totalList = [];
+      const perModelDso = {};
+
+      for (const [modelKey, label] of ENSEMBLE_MODELS) {
+        const loArr = hourly[`cloud_cover_low_${modelKey}`] || hourly[`cloudcover_low_${modelKey}`];
+        const miArr = hourly[`cloud_cover_mid_${modelKey}`] || hourly[`cloudcover_mid_${modelKey}`];
+        const hiArr = hourly[`cloud_cover_high_${modelKey}`] || hourly[`cloudcover_high_${modelKey}`];
+        const toArr = hourly[`cloud_cover_${modelKey}`] || hourly[`cloudcover_${modelKey}`];
+        if (!loArr || !miArr || !hiArr) {
+          continue;
+        }
+        const lo = loArr[i];
+        const mi = miArr[i];
+        const hi = hiArr[i];
+        const to = toArr ? toArr[i] : null;
+        if (lo === null || lo === undefined || mi === null || mi === undefined || hi === null || hi === undefined) {
+          continue;
+        }
+        const loF = Number(lo);
+        const miF = Number(mi);
+        const hiF = Number(hi);
+        const toF = to !== null && to !== undefined ? Number(to) : 0.0;
+        const dsoVal = computeDsoObstruction(loF, miF, hiF, toF);
+        const lunVal = computeLunarObstruction(loF, miF, hiF, toF);
+        dsoList.push(dsoVal);
+        lunList.push(lunVal);
+        lowList.push(loF);
+        midList.push(miF);
+        highList.push(hiF);
+        totalList.push(toF);
+        perModelDso[label] = dsoVal;
+      }
+
+      if (dsoList.length === 0) {
+        const loArr = hourly.cloud_cover_low || hourly.cloudcover_low || [];
+        const miArr = hourly.cloud_cover_mid || hourly.cloudcover_mid || [];
+        const hiArr = hourly.cloud_cover_high || hourly.cloudcover_high || [];
+        const toArr = hourly.cloud_cover || hourly.cloudcover || [];
+        const loF = Number(loArr[i] ?? 0);
+        const miF = Number(miArr[i] ?? 0);
+        const hiF = Number(hiArr[i] ?? 0);
+        const toF = Number(toArr[i] ?? 0);
+        dsoList.push(computeDsoObstruction(loF, miF, hiF, toF));
+        lunList.push(computeLunarObstruction(loF, miF, hiF, toF));
+        lowList.push(loF);
+        midList.push(miF);
+        highList.push(hiF);
+        totalList.push(toF);
+      }
+
+      const effCloud = blendSortedModels(dsoList);
+      const lunarEffCloud = blendSortedModels(lunList);
+      const low = blendSortedModels(lowList);
+      const mid = blendSortedModels(midList);
+      const high = blendSortedModels(highList);
+      const totalCloud = blendSortedModels(totalList);
+
+      const temps = nonNull(["temperature_2m"], i);
+      const dews = nonNull(["dew_point_2m"], i);
+      const rhs = nonNull(["relative_humidity_2m"], i);
+      const winds = nonNull(["wind_speed_10m"], i);
+      const rains = nonNull(["precipitation_probability"], i);
+
+      const mean = (arr, fallback = 0.0) =>
+        arr.length > 0 ? arr.reduce((a, b) => a + b, 0) / arr.length : fallback;
+
+      const temp = mean(temps, 0.0);
+      const dew = mean(dews, 0.0);
+      const rh = mean(rhs, 0.0);
+      const wind = mean(winds, 0.0);
+      const rainProb = mean(rains, 0.0);
+
       records.push({
         dtMs: dt.getTime(),
         eff_cloud: effCloud,
+        lunar_eff_cloud: lunarEffCloud,
+        total_cloud: totalCloud,
         low,
         mid,
         high,
@@ -316,6 +452,8 @@
         spread: temp - dew,
         rh,
         wind,
+        rain_prob: rainProb,
+        per_model_dso: perModelDso,
       });
     }
     return records;
@@ -363,10 +501,38 @@
       return acc / totalW;
     }
 
+    const perModelCloud = {};
+    for (const [, label] of ENSEMBLE_MODELS) {
+      let mSum = 0;
+      let mW = 0;
+      for (const [w, rec] of weighted) {
+        if (label in rec.per_model_dso) {
+          mSum += w * rec.per_model_dso[label];
+          mW += w;
+        }
+      }
+      if (mW > 0) {
+        perModelCloud[label] = Math.round(mSum / mW);
+      }
+    }
+
+    const modelVals = Object.values(perModelCloud);
+    const modelSpreadPct =
+      modelVals.length >= 2 ? Math.max(...modelVals) - Math.min(...modelVals) : 0;
+
+    let peakRainProb = 0.0;
+    for (const [, rec] of weighted) {
+      if (rec.rain_prob > peakRainProb) {
+        peakRainProb = rec.rain_prob;
+      }
+    }
+
     const tempC = avg("temp");
     const dewC = avg("dew");
     return {
       effective_cloud: avg("eff_cloud"),
+      lunar_effective_cloud: avg("lunar_eff_cloud"),
+      total_cloud: avg("total_cloud"),
       cloud_low: avg("low"),
       cloud_mid: avg("mid"),
       cloud_high: avg("high"),
@@ -375,6 +541,10 @@
       dew_spread_c: tempC - dewC,
       humidity_pct: avg("rh"),
       wind_kmh: avg("wind"),
+      peak_rain_prob: peakRainProb,
+      mean_rain_prob: avg("rain_prob"),
+      per_model_cloud: perModelCloud,
+      model_spread_pct: modelSpreadPct,
     };
   }
 
@@ -646,7 +816,8 @@
     obs,
     tzName,
     minAltitudeDeg,
-    targets
+    targets,
+    weatherRecords
   ) {
     if (astroEnd <= astroStart) {
       return { topTargets: [], topSimSep: null };
@@ -657,11 +828,24 @@
 
     const darkMoonAlt = [];
     const darkMoonEq = [];
+    const darkCloud = [];
     for (const dt of darkTimes) {
       const mEq = Astronomy.Equator(Astronomy.Body.Moon, dt, obs, true, true);
       const mHor = Astronomy.Horizon(dt, obs, mEq.ra, mEq.dec, "normal");
       darkMoonEq.push(mEq);
       darkMoonAlt.push(mHor.altitude);
+
+      const dtMs = dt.getTime();
+      let nearestRec = weatherRecords[0];
+      let bestDist = Infinity;
+      for (const rec of weatherRecords) {
+        const dist = Math.abs(rec.dtMs - dtMs);
+        if (dist < bestDist) {
+          bestDist = dist;
+          nearestRec = rec;
+        }
+      }
+      darkCloud.push(nearestRec ? nearestRec.eff_cloud : 0.0);
     }
 
     const spanStart = new Date(noonUtc.getTime() - 6 * 3600000);
@@ -726,7 +910,10 @@
         const sl = longestRun.slice(startPos, startPos + winLen);
         let val = 0;
         for (const i of sl) {
-          val += darkAlts[i] - (darkMoonAlt[i] > 0.0 ? 12.0 * (moonIllumPct / 100.0) : 0.0);
+          val +=
+            darkAlts[i] -
+            (darkMoonAlt[i] > 0.0 ? 12.0 * (moonIllumPct / 100.0) : 0.0) -
+            0.45 * darkCloud[i];
         }
         if (val > bestScore) {
           bestScore = val;
@@ -738,6 +925,11 @@
       const winEndDt = new Date(darkTimes[bestSlice[bestSlice.length - 1]].getTime() + 5 * 60000);
       const winMidIdx = bestSlice[Math.floor(bestSlice.length / 2)];
       const winMoonSep = Math.round(darkSeps[winMidIdx]);
+      let winCloudAcc = 0;
+      for (const i of bestSlice) {
+        winCloudAcc += darkCloud[i];
+      }
+      const winCloudPct = Math.round(winCloudAcc / bestSlice.length);
       const moonUpInWin = bestSlice.some((i) => darkMoonAlt[i] > 0.0);
 
       let minSimSep = null;
@@ -816,7 +1008,10 @@
       }
 
       const rankScore =
-        (peakAlt - minAltitudeDeg) * 1.2 + Math.min(12.0, darkAboveHours * 4.0) + moonFactor;
+        (peakAlt - minAltitudeDeg) * 1.2 +
+        Math.min(12.0, darkAboveHours * 4.0) +
+        moonFactor +
+        15.0 * (1.0 - winCloudPct / 100.0);
       const mosaic = evaluateMosaic(spec.size_arcmin);
 
       candidates.push({
@@ -839,6 +1034,7 @@
           best_window: `${formatHm(winStartDt, tzName)} – ${formatHm(winEndDt, tzName)}`,
           best_window_start_iso: formatIsoWithOffset(winStartDt, tzName),
           best_window_end_iso: formatIsoWithOffset(winEndDt, tzName),
+          window_cloud_pct: winCloudPct,
           moon_separation_deg: winMoonSep,
           dark_hours_above_min: round1(darkAboveHours),
         },
@@ -849,6 +1045,33 @@
     const topTargets = candidates.slice(0, 3).map((c) => c.data);
     const topSimSep = candidates.length > 0 ? candidates[0].minSimSep : null;
     return { topTargets, topSimSep };
+  }
+
+  function applySkyGate(rawScore, effCloud, peakRainProb) {
+    let cap = 100;
+    const reasons = [];
+    if (effCloud >= 70.0) {
+      const cCap = Math.round(38.0 * Math.pow((100.0 - effCloud) / 30.0, 1.1));
+      cap = Math.min(cap, cCap);
+      reasons.push(`${Math.round(effCloud)}% cloud`);
+    } else if (effCloud >= 55.0) {
+      const cCap = Math.round(59.0 - ((effCloud - 55.0) / 15.0) * 19.0);
+      cap = Math.min(cap, cCap);
+      reasons.push(`${Math.round(effCloud)}% cloud`);
+    }
+
+    if (peakRainProb >= 50.0) {
+      cap = Math.min(cap, 30);
+      reasons.push(`${Math.round(peakRainProb)}% rain`);
+    } else if (peakRainProb >= 25.0) {
+      cap = Math.min(cap, 52);
+      reasons.push(`${Math.round(peakRainProb)}% rain`);
+    }
+
+    const finalScore = Math.max(0, Math.min(rawScore, cap));
+    const gatePenalty = rawScore - finalScore;
+    const gateReason = gatePenalty > 0 ? `Capped (${reasons.join(" + ")})` : null;
+    return { finalScore, gatePenalty, gateReason };
   }
 
   function scoreDeepSky(darkWeather, darkHours, moonIllumPct, moonDarkUpHours, topTargetSepDeg) {
@@ -879,8 +1102,19 @@
       dew: dewPts,
       wind: windPts,
     };
-    const score = cloudPts + moonPts + darknessPts + dewPts + windPts;
-    return { score, subscores };
+    const rawScore = cloudPts + moonPts + darknessPts + dewPts + windPts;
+    const { finalScore, gatePenalty, gateReason } = applySkyGate(
+      rawScore,
+      darkWeather.effective_cloud,
+      darkWeather.peak_rain_prob
+    );
+    return {
+      score: finalScore,
+      raw_score: rawScore,
+      gate_penalty: gatePenalty,
+      gate_reason: gateReason,
+      subscores,
+    };
   }
 
   function scoreLunar(lunarWeather, illumPct, diamArcmin, evePeakAlt, eveHoursAbove, minAltitudeDeg) {
@@ -915,7 +1149,9 @@
       altDurPts = Math.round(clamp(durPts + altPts, 0.0, 30.0));
     }
 
-    const cloudPts = Math.round(20.0 * clamp((80.0 - lunarWeather.effective_cloud) / 80.0, 0.0, 1.0));
+    const cloudPts = Math.round(
+      20.0 * clamp((80.0 - lunarWeather.lunar_effective_cloud) / 80.0, 0.0, 1.0)
+    );
     const windHalf = 5.0 * clamp((30.0 - lunarWeather.wind_kmh) / 20.0, 0.0, 1.0);
     const dewHalf = 5.0 * clamp((lunarWeather.dew_spread_c - 1.5) / 3.5, 0.0, 1.0);
     const steadinessPts = Math.round(clamp(windHalf + dewHalf, 0.0, 10.0));
@@ -926,8 +1162,45 @@
       cloud: cloudPts,
       steadiness: steadinessPts,
     };
-    const score = phaseReliefPts + altDurPts + cloudPts + steadinessPts;
-    return { score, subscores };
+    const rawScore = phaseReliefPts + altDurPts + cloudPts + steadinessPts;
+    const { finalScore, gatePenalty, gateReason } = applySkyGate(
+      rawScore,
+      lunarWeather.lunar_effective_cloud,
+      lunarWeather.peak_rain_prob
+    );
+    return {
+      score: finalScore,
+      raw_score: rawScore,
+      gate_penalty: gatePenalty,
+      gate_reason: gateReason,
+      subscores,
+    };
+  }
+
+  function buildHourlyStrip(weatherRecords, nautStart, nautEnd, astroStart, astroEnd, tzName) {
+    const winStartMs = nautStart.getTime() - 30 * 60000;
+    const winEndMs = nautEnd.getTime() + 30 * 60000;
+    const astroStartMs = astroStart.getTime();
+    const astroEndMs = astroEnd.getTime();
+    const out = [];
+    for (const rec of weatherRecords) {
+      if (rec.dtMs >= winStartMs && rec.dtMs <= winEndMs) {
+        const p = getZonedParts(new Date(rec.dtMs), tzName);
+        const hh = String(p.hour).padStart(2, "0");
+        const mm = String(p.minute).padStart(2, "0");
+        out.push({
+          hour: hh,
+          time: `${hh}:${mm}`,
+          eff_cloud_pct: Math.round(rec.eff_cloud),
+          low_pct: Math.round(rec.low),
+          mid_pct: Math.round(rec.mid),
+          high_pct: Math.round(rec.high),
+          rain_prob_pct: Math.round(rec.rain_prob),
+          is_dark: rec.dtMs >= astroStartMs && rec.dtMs <= astroEndMs,
+        });
+      }
+    }
+    return out;
   }
 
   function buildForecastFromPayload({ locationName, latitude, longitude, elevationM, minAltitudeDeg, weatherPayload, targets, nowDate }) {
@@ -971,7 +1244,8 @@
         obs,
         tzName,
         minAlt,
-        targets
+        targets,
+        weatherRecords
       );
 
       const deepSky = scoreDeepSky(
@@ -1001,6 +1275,25 @@
         dewRisk = "Moderate";
       }
 
+      const modelDisagreement = darkWeather.model_spread_pct >= 40;
+      const sortedModels = Object.entries(darkWeather.per_model_cloud).sort((a, b) => a[1] - b[1]);
+      const modelBreakdownText = sortedModels.map(([lbl, val]) => `${lbl} ${val}%`).join(" · ");
+      const modelDisagreementMessage = modelDisagreement
+        ? `Model Disagreement (±${darkWeather.model_spread_pct}%)`
+        : null;
+
+      const rainAlert = darkWeather.peak_rain_prob >= 25.0;
+      const rainMessage = rainAlert ? `Rain Risk (${Math.round(darkWeather.peak_rain_prob)}%)` : null;
+
+      const hourlySky = buildHourlyStrip(
+        weatherRecords,
+        sunWin.nautStart,
+        sunWin.nautEnd,
+        sunWin.astroStart,
+        sunWin.astroEnd,
+        tzName
+      );
+
       let lunarTarget = null;
       if (includeLunarTarget) {
         lunarTarget = {
@@ -1027,6 +1320,14 @@
         pivot_to_moon: pivotToMoon,
         defogger_alert: defoggerAlert,
         defogger_message: defoggerAlert ? "Enable DWARF 3 Lens Defogger" : null,
+        rain_alert: rainAlert,
+        rain_message: rainMessage,
+        model_disagreement: modelDisagreement,
+        model_disagreement_message: modelDisagreementMessage,
+        model_spread_pct: darkWeather.model_spread_pct,
+        model_breakdown_text: modelBreakdownText,
+        per_model_cloud: darkWeather.per_model_cloud,
+        hourly_sky: hourlySky,
         twilight: {
           sunset: formatHm(sunWin.sunset, tzName, eveningYmd),
           sunrise: formatHm(sunWin.sunrise, tzName, eveningYmd),
@@ -1056,6 +1357,7 @@
         },
         weather_dark: {
           effective_cloud_pct: Math.round(darkWeather.effective_cloud),
+          total_cloud_pct: Math.round(darkWeather.total_cloud),
           cloud_low_pct: Math.round(darkWeather.cloud_low),
           cloud_mid_pct: Math.round(darkWeather.cloud_mid),
           cloud_high_pct: Math.round(darkWeather.cloud_high),
@@ -1065,11 +1367,14 @@
           dew_risk: dewRisk,
           humidity_pct: Math.round(darkWeather.humidity_pct),
           wind_kmh: round1(darkWeather.wind_kmh),
+          peak_rain_prob_pct: Math.round(darkWeather.peak_rain_prob),
+          mean_rain_prob_pct: Math.round(darkWeather.mean_rain_prob),
         },
         weather_lunar: {
-          effective_cloud_pct: Math.round(lunarWeather.effective_cloud),
+          effective_cloud_pct: Math.round(lunarWeather.lunar_effective_cloud),
           dew_spread_c: round1(lunarWeather.dew_spread_c),
           wind_kmh: round1(lunarWeather.wind_kmh),
+          peak_rain_prob_pct: Math.round(lunarWeather.peak_rain_prob),
         },
         targets: topTargets,
         lunar_target: lunarTarget,
@@ -1124,14 +1429,17 @@
       latitude: String(Number(latitude).toFixed(4)),
       longitude: String(Number(longitude).toFixed(4)),
       hourly: [
-        "cloudcover_low",
-        "cloudcover_mid",
-        "cloudcover_high",
+        "cloud_cover",
+        "cloud_cover_low",
+        "cloud_cover_mid",
+        "cloud_cover_high",
         "temperature_2m",
         "dew_point_2m",
         "relative_humidity_2m",
         "wind_speed_10m",
+        "precipitation_probability",
       ].join(","),
+      models: ENSEMBLE_MODELS.map(([k]) => k).join(","),
       timezone: "auto",
       forecast_days: "8",
       wind_speed_unit: "kmh",

@@ -50,8 +50,8 @@
     return { className: "band-skip", label: "Skip" };
   }
 
-  function renderSubscoreRows(items, bandClass) {
-    return items
+  function renderSubscoreRows(items, bandClass, gatePenalty = 0, gateReason = null) {
+    const rows = items
       .map(({ label, value, max }) => {
         const pct = Math.max(0, Math.min(100, Math.round((value / max) * 100)));
         return `
@@ -65,6 +65,58 @@
         `;
       })
       .join("");
+    const gateRow =
+      gatePenalty > 0
+        ? `
+          <div class="subscore-gate-row">
+            <span class="subscore-gate-label">${escapeHtml(gateReason || "Sky/Rain Cap")}</span>
+            <span class="subscore-gate-val">-${escapeHtml(gatePenalty)}</span>
+          </div>
+        `
+        : "";
+    return rows + gateRow;
+  }
+
+  function getHourCloudClass(effCloud) {
+    const c = Number(effCloud);
+    if (c < 25) return "hour-clear";
+    if (c < 50) return "hour-good";
+    if (c < 70) return "hour-marginal";
+    return "hour-skip";
+  }
+
+  function renderHourlyStrip(hourlySky) {
+    if (!Array.isArray(hourlySky) || hourlySky.length === 0) {
+      return "";
+    }
+    const cells = hourlySky
+      .map((h) => {
+        const cloudCls = getHourCloudClass(h.eff_cloud_pct);
+        const darkCls = h.is_dark ? "is-dark" : "";
+        const rainHtml =
+          h.rain_prob_pct >= 20
+            ? `<span class="hour-rain">${escapeHtml(h.rain_prob_pct)}%r</span>`
+            : "";
+        const tip = `${h.time} · ${h.eff_cloud_pct}% obs (L ${h.low_pct}% / M ${h.mid_pct}% / H ${h.high_pct}%) · Rain ${h.rain_prob_pct}%`;
+        return `
+          <div class="hour-cell ${cloudCls} ${darkCls}" title="${escapeHtml(tip)}">
+            <span class="hour-time">${escapeHtml(h.hour)}</span>
+            <span class="hour-cloud">${escapeHtml(h.eff_cloud_pct)}%</span>
+            ${rainHtml}
+          </div>
+        `;
+      })
+      .join("");
+
+    return `
+      <div class="hourly-strip-wrap">
+        <div class="hourly-strip-header">
+          <span class="metric-label">Hourly Sky Obstruction (4-Model Blend)</span>
+          <span class="hourly-legend-hint">Outlined = true dark</span>
+        </div>
+        <div class="hourly-strip">${cells}</div>
+      </div>
+    `;
   }
 
   function renderDeepSkyTarget(target, minAlt) {
@@ -90,7 +142,7 @@
         <div class="target-specs">
           <div class="target-spec-line">Rise/Set ≥${escapeHtml(minAlt)}°: <strong>${escapeHtml(target.rise_above_min)} – ${escapeHtml(target.set_below_min)}</strong></div>
           <div class="target-spec-line">Peak Alt: <strong>${escapeHtml(target.peak_alt_deg)}°</strong> (${escapeHtml(target.peak_time)})</div>
-          <div class="target-spec-line">Best Window: <strong>${escapeHtml(target.best_window)}</strong></div>
+          <div class="target-spec-line">Best Window: <strong>${escapeHtml(target.best_window)}${target.window_cloud_pct !== undefined && target.window_cloud_pct !== null ? ` (${escapeHtml(target.window_cloud_pct)}% cld)` : ""}</strong></div>
           <div class="target-spec-line">Moon Sep: <strong>${escapeHtml(target.moon_separation_deg)}°</strong> · Size ${escapeHtml(target.size_arcmin)}</div>
         </div>
         <div class="starting-point">${escapeHtml(target.starting_point)}</div>
@@ -145,7 +197,9 @@
         { label: "Dew Spread", value: night.deep_sky.subscores.dew, max: 10 },
         { label: "Wind", value: night.deep_sky.subscores.wind, max: 10 },
       ],
-      dsBand.className
+      dsBand.className,
+      night.deep_sky.gate_penalty || 0,
+      night.deep_sky.gate_reason
     );
 
     const lnRows = renderSubscoreRows(
@@ -155,7 +209,9 @@
         { label: "Cloud Cover", value: night.lunar.subscores.cloud, max: 20 },
         { label: "Steadiness", value: night.lunar.subscores.steadiness, max: 10 },
       ],
-      lnBand.className
+      lnBand.className,
+      night.lunar.gate_penalty || 0,
+      night.lunar.gate_reason
     );
 
     const tonightBadge = night.is_tonight
@@ -166,6 +222,21 @@
       : "";
     const defoggerBadge = night.defogger_alert
       ? `<span class="badge badge-defogger">${escapeHtml(night.defogger_message || "Enable DWARF 3 Lens Defogger")}</span>`
+      : "";
+    const rainBadge = night.rain_alert
+      ? `<span class="badge badge-rain">${escapeHtml(night.rain_message || "Rain Risk")}</span>`
+      : "";
+    const disagreementBadge = night.model_disagreement
+      ? `<span class="badge badge-disagreement" title="${escapeHtml(night.model_breakdown_text || "")}">${escapeHtml(night.model_disagreement_message || "Model Disagreement")}</span>`
+      : "";
+
+    const hourlyStripHtml = renderHourlyStrip(night.hourly_sky);
+    const rainSuffix =
+      night.weather_dark.peak_rain_prob_pct >= 10
+        ? ` · Rain ${escapeHtml(night.weather_dark.peak_rain_prob_pct)}%`
+        : "";
+    const modelLineHtml = night.model_breakdown_text
+      ? `<span class="metric-sub">${escapeHtml(night.model_breakdown_text)}${rainSuffix}</span>`
       : "";
 
     const targetsHtml =
@@ -185,6 +256,8 @@
           <div class="alert-badges">
             ${tonightBadge}
             ${pivotBadge}
+            ${rainBadge}
+            ${disagreementBadge}
             ${defoggerBadge}
           </div>
         </div>
@@ -215,6 +288,8 @@
           </div>
         </div>
 
+        ${hourlyStripHtml}
+
         <div class="metrics-grid">
           <div class="metric-cell">
             <span class="metric-label">Astro Dark (-18°)</span>
@@ -235,9 +310,10 @@
           </div>
 
           <div class="metric-cell">
-            <span class="metric-label">Cloud (Weighted)</span>
+            <span class="metric-label">Sky Obstruction</span>
             <span class="metric-value">${escapeHtml(night.weather_dark.effective_cloud_pct)}%</span>
             <span class="metric-sub">L ${escapeHtml(night.weather_dark.cloud_low_pct)}% · M ${escapeHtml(night.weather_dark.cloud_mid_pct)}% · H ${escapeHtml(night.weather_dark.cloud_high_pct)}%</span>
+            ${modelLineHtml}
           </div>
 
           <div class="metric-cell">
@@ -299,8 +375,8 @@
     if (FOOTER_NOTE) {
       const tzLabel = data.location ? data.location.timezone_label : "AEST (UTC+10)";
       FOOTER_NOTE.textContent = isAway
-        ? `Live forecast via Open-Meteo (8-day hourly) · Browser ephemeris via Astronomy Engine · All times ${tzLabel}`
-        : `Weather via Open-Meteo (8-day hourly model) · Ephemeris via PyEphem · All times ${tzLabel}`;
+        ? `Live 4-Model Ensemble via Open-Meteo (ECMWF·ICON·GFS·JMA) · Browser ephemeris via Astronomy Engine · All times ${tzLabel}`
+        : `4-Model Ensemble via Open-Meteo (ECMWF·ICON·GFS·JMA) · Ephemeris via PyEphem · All times ${tzLabel}`;
     }
 
     renderWeekStrip(data.nights);

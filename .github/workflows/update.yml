@@ -2,8 +2,8 @@ name: Update Forecast & Deploy GitHub Pages
 
 on:
   schedule:
-    # 06:00 UTC daily = 16:00 AEST (4:00 PM Brisbane time)
-    - cron: '0 6 * * *'
+    # 08:00 UTC daily = 18:00 AEST (6:00 PM Brisbane time)
+    - cron: '0 8 * * *'
   workflow_dispatch:
   push:
     branches:

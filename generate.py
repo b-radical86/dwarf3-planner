@@ -29,6 +29,12 @@ DWARF3_FOV_MINOR_ARCMIN = 99.0   # 1.65°
 MOSAIC_FILL_THRESHOLD = 0.85     # Flag mosaic if major > 149.43' or minor > 84.15'
 
 OPEN_METEO_URL = "https://api.open-meteo.com/v1/forecast"
+ENSEMBLE_MODELS: list[tuple[str, str]] = [
+    ("ecmwf_ifs025", "ECMWF"),
+    ("icon_seamless", "ICON"),
+    ("gfs_seamless", "GFS"),
+    ("jma_seamless", "JMA"),
+]
 BASE_DIR = Path(__file__).resolve().parent
 TARGETS_PATH = BASE_DIR / "targets.json"
 OUTPUT_PATH = BASE_DIR / "data.json"
@@ -62,6 +68,8 @@ LUNAR_TERMINATOR_GUIDE: list[tuple[float, float, list[str]]] = [
 @dataclass(frozen=True)
 class WeatherSummary:
     effective_cloud: float
+    lunar_effective_cloud: float
+    total_cloud: float
     cloud_low: float
     cloud_mid: float
     cloud_high: float
@@ -70,6 +78,10 @@ class WeatherSummary:
     dew_spread_c: float
     humidity_pct: float
     wind_kmh: float
+    peak_rain_prob: float
+    mean_rain_prob: float
+    per_model_cloud: dict[str, int]
+    model_spread_pct: int
 
 
 def clamp(val: float, low: float, high: float) -> float:
@@ -123,21 +135,53 @@ def recommended_filter(category: str) -> str:
     return "Duo-Band" if category.startswith("Emission") else "Astro (VIS)"
 
 
+def compute_dso_obstruction(low: float, mid: float, high: float, total: float = 0.0) -> float:
+    trans = (
+        (1.0 - 1.00 * (low / 100.0))
+        * (1.0 - 0.95 * (mid / 100.0))
+        * (1.0 - 0.85 * (high / 100.0))
+    )
+    return min(100.0, max(100.0 * (1.0 - trans), 0.85 * total))
+
+
+def compute_lunar_obstruction(low: float, mid: float, high: float, total: float = 0.0) -> float:
+    trans = (
+        (1.0 - 1.00 * (low / 100.0))
+        * (1.0 - 0.85 * (mid / 100.0))
+        * (1.0 - 0.45 * (high / 100.0))
+    )
+    return min(100.0, max(100.0 * (1.0 - trans), 0.50 * total))
+
+
+def blend_sorted_models(vals: list[float]) -> float:
+    if not vals:
+        return 0.0
+    s = sorted(vals)
+    if len(s) == 4:
+        return 0.10 * s[0] + 0.25 * s[1] + 0.30 * s[2] + 0.35 * s[3]
+    if len(s) == 3:
+        return 0.20 * s[0] + 0.35 * s[1] + 0.45 * s[2]
+    return sum(s) / len(s)
+
+
 def fetch_open_meteo() -> list[dict[str, Any]]:
     params = {
         "latitude": LATITUDE,
         "longitude": LONGITUDE,
         "hourly": ",".join(
             [
-                "cloudcover_low",
-                "cloudcover_mid",
-                "cloudcover_high",
+                "cloud_cover",
+                "cloud_cover_low",
+                "cloud_cover_mid",
+                "cloud_cover_high",
                 "temperature_2m",
                 "dew_point_2m",
                 "relative_humidity_2m",
                 "wind_speed_10m",
+                "precipitation_probability",
             ]
         ),
+        "models": ",".join(model_key for model_key, _ in ENSEMBLE_MODELS),
         "timezone": TIMEZONE,
         "forecast_days": 8,
         "wind_speed_unit": "kmh",
@@ -148,20 +192,81 @@ def fetch_open_meteo() -> list[dict[str, Any]]:
     hourly = payload["hourly"]
     times = hourly["time"]
     records: list[dict[str, Any]] = []
+
+    def non_null(var_name: str, idx: int) -> list[float]:
+        out: list[float] = []
+        for model_key, _ in ENSEMBLE_MODELS:
+            arr = hourly.get(f"{var_name}_{model_key}")
+            if arr is not None and arr[idx] is not None:
+                out.append(float(arr[idx]))
+        if not out:
+            fallback = hourly.get(var_name)
+            if fallback is not None and fallback[idx] is not None:
+                out.append(float(fallback[idx]))
+        return out
+
     for idx, t_str in enumerate(times):
         dt = datetime.fromisoformat(t_str).replace(tzinfo=BRISBANE_TZ)
-        low = float(hourly["cloudcover_low"][idx] or 0.0)
-        mid = float(hourly["cloudcover_mid"][idx] or 0.0)
-        high = float(hourly["cloudcover_high"][idx] or 0.0)
-        temp = float(hourly["temperature_2m"][idx])
-        dew = float(hourly["dew_point_2m"][idx])
-        rh = float(hourly["relative_humidity_2m"][idx] or 0.0)
-        wind = float(hourly["wind_speed_10m"][idx] or 0.0)
-        eff_cloud = min(100.0, (2.0 * low + 1.5 * mid + 1.0 * high) / 4.5)
+        dso_list: list[float] = []
+        lun_list: list[float] = []
+        low_list: list[float] = []
+        mid_list: list[float] = []
+        high_list: list[float] = []
+        total_list: list[float] = []
+        per_model_dso: dict[str, float] = {}
+
+        for model_key, label in ENSEMBLE_MODELS:
+            lo_arr = hourly.get(f"cloud_cover_low_{model_key}")
+            mi_arr = hourly.get(f"cloud_cover_mid_{model_key}")
+            hi_arr = hourly.get(f"cloud_cover_high_{model_key}")
+            to_arr = hourly.get(f"cloud_cover_{model_key}")
+            if lo_arr is None or mi_arr is None or hi_arr is None:
+                continue
+            lo = lo_arr[idx]
+            mi = mi_arr[idx]
+            hi = hi_arr[idx]
+            to = to_arr[idx] if to_arr is not None else None
+            if lo is None or mi is None or hi is None:
+                continue
+            lo_f = float(lo)
+            mi_f = float(mi)
+            hi_f = float(hi)
+            to_f = float(to) if to is not None else 0.0
+            dso_val = compute_dso_obstruction(lo_f, mi_f, hi_f, to_f)
+            lun_val = compute_lunar_obstruction(lo_f, mi_f, hi_f, to_f)
+            dso_list.append(dso_val)
+            lun_list.append(lun_val)
+            low_list.append(lo_f)
+            mid_list.append(mi_f)
+            high_list.append(hi_f)
+            total_list.append(to_f)
+            per_model_dso[label] = dso_val
+
+        eff_cloud = blend_sorted_models(dso_list)
+        lunar_eff_cloud = blend_sorted_models(lun_list)
+        low = blend_sorted_models(low_list)
+        mid = blend_sorted_models(mid_list)
+        high = blend_sorted_models(high_list)
+        total_cloud = blend_sorted_models(total_list)
+
+        temps = non_null("temperature_2m", idx)
+        dews = non_null("dew_point_2m", idx)
+        rhs = non_null("relative_humidity_2m", idx)
+        winds = non_null("wind_speed_10m", idx)
+        rains = non_null("precipitation_probability", idx)
+
+        temp = sum(temps) / len(temps)
+        dew = sum(dews) / len(dews)
+        rh = sum(rhs) / len(rhs) if rhs else 0.0
+        wind = sum(winds) / len(winds) if winds else 0.0
+        rain_prob = sum(rains) / len(rains) if rains else 0.0
+
         records.append(
             {
                 "dt": dt,
                 "eff_cloud": eff_cloud,
+                "lunar_eff_cloud": lunar_eff_cloud,
+                "total_cloud": total_cloud,
                 "low": low,
                 "mid": mid,
                 "high": high,
@@ -170,6 +275,8 @@ def fetch_open_meteo() -> list[dict[str, Any]]:
                 "spread": temp - dew,
                 "rh": rh,
                 "wind": wind,
+                "rain_prob": rain_prob,
+                "per_model_dso": per_model_dso,
             }
         )
     return records
@@ -198,10 +305,26 @@ def summarize_weather(
     def avg(key: str) -> float:
         return sum(w * rec[key] for w, rec in weighted) / total_w
 
+    per_model_cloud: dict[str, int] = {}
+    for _, label in ENSEMBLE_MODELS:
+        m_items = [(w, rec["per_model_dso"][label]) for w, rec in weighted if label in rec["per_model_dso"]]
+        if m_items:
+            m_w = sum(w for w, _ in m_items)
+            per_model_cloud[label] = int(round(sum(w * v for w, v in m_items) / m_w))
+
+    model_spread_pct = (
+        max(per_model_cloud.values()) - min(per_model_cloud.values())
+        if len(per_model_cloud) >= 2
+        else 0
+    )
+    peak_rain_prob = max(rec["rain_prob"] for _, rec in weighted)
+
     temp_c = avg("temp")
     dew_c = avg("dew")
     return WeatherSummary(
         effective_cloud=avg("eff_cloud"),
+        lunar_effective_cloud=avg("lunar_eff_cloud"),
+        total_cloud=avg("total_cloud"),
         cloud_low=avg("low"),
         cloud_mid=avg("mid"),
         cloud_high=avg("high"),
@@ -210,6 +333,10 @@ def summarize_weather(
         dew_spread_c=temp_c - dew_c,
         humidity_pct=avg("rh"),
         wind_kmh=avg("wind"),
+        peak_rain_prob=peak_rain_prob,
+        mean_rain_prob=avg("rain_prob"),
+        per_model_cloud=per_model_cloud,
+        model_spread_pct=model_spread_pct,
     )
 
 
@@ -419,6 +546,7 @@ def evaluate_targets(
     astro_start: datetime,
     astro_end: datetime,
     moon_illum_pct: float,
+    weather_records: list[dict[str, Any]],
 ) -> tuple[list[dict[str, Any]], float | None]:
     if astro_end <= astro_start:
         return [], None
@@ -427,12 +555,15 @@ def evaluate_targets(
     moon = ephem.Moon()
     dark_times = sample_times(astro_start, astro_end, step_minutes=5)
 
-    # Precompute Moon altitudes and objects at each dark sample
+    # Precompute Moon altitudes and nearest hourly cloud obstruction at each dark sample
     dark_moon_alt: list[float] = []
+    dark_cloud: list[float] = []
     for dt in dark_times:
         obs.date = to_ephem_date(dt)
         moon.compute(obs)
         dark_moon_alt.append(math.degrees(float(moon.alt)))
+        nearest_rec = min(weather_records, key=lambda r: abs((r["dt"] - dt).total_seconds()))
+        dark_cloud.append(nearest_rec["eff_cloud"])
 
     span_start = datetime.combine(evening_date, time(12, 0), tzinfo=BRISBANE_TZ) - timedelta(hours=6)
     span_end = span_start + timedelta(hours=36)
@@ -477,7 +608,9 @@ def evaluate_targets(
         for start_pos in range(len(longest_run) - win_len + 1):
             sl = longest_run[start_pos : start_pos + win_len]
             val = sum(
-                dark_alts[i] - (12.0 * (moon_illum_pct / 100.0) if dark_moon_alt[i] > 0.0 else 0.0)
+                dark_alts[i]
+                - (12.0 * (moon_illum_pct / 100.0) if dark_moon_alt[i] > 0.0 else 0.0)
+                - 0.45 * dark_cloud[i]
                 for i in sl
             )
             if val > best_score:
@@ -488,6 +621,7 @@ def evaluate_targets(
         win_end_dt = dark_times[best_slice[-1]] + timedelta(minutes=5)
         win_mid_idx = best_slice[len(best_slice) // 2]
         win_moon_sep = round(dark_seps[win_mid_idx])
+        win_cloud_pct = round(sum(dark_cloud[i] for i in best_slice) / len(best_slice))
         moon_up_in_win = any(dark_moon_alt[i] > 0.0 for i in best_slice)
 
         # Simultaneous-up minimum Moon separation during dark hours (used for top-target penalty)
@@ -538,7 +672,12 @@ def evaluate_targets(
             if is_emission:
                 moon_factor += 8.0 * (moon_illum_pct / 100.0)
 
-        rank_score = (peak_alt - MIN_ALTITUDE) * 1.2 + min(12.0, dark_above_hours * 4.0) + moon_factor
+        rank_score = (
+            (peak_alt - MIN_ALTITUDE) * 1.2
+            + min(12.0, dark_above_hours * 4.0)
+            + moon_factor
+            + 15.0 * (1.0 - win_cloud_pct / 100.0)
+        )
         mosaic_rec, mosaic_label = evaluate_mosaic(spec["size_arcmin"])
 
         candidates.append(
@@ -562,6 +701,7 @@ def evaluate_targets(
                     "best_window": f"{format_hm(win_start_dt)} – {format_hm(win_end_dt)}",
                     "best_window_start_iso": win_start_dt.isoformat(),
                     "best_window_end_iso": win_end_dt.isoformat(),
+                    "window_cloud_pct": win_cloud_pct,
                     "moon_separation_deg": win_moon_sep,
                     "dark_hours_above_min": round(dark_above_hours, 1),
                 },
@@ -572,6 +712,31 @@ def evaluate_targets(
     top_targets = [c["data"] for c in candidates[:3]]
     top_sim_sep = candidates[0]["min_sim_sep"] if candidates else None
     return top_targets, top_sim_sep
+
+
+def apply_sky_gate(raw_score: int, eff_cloud: float, peak_rain_prob: float) -> tuple[int, int, str | None]:
+    cap = 100
+    reasons: list[str] = []
+    if eff_cloud >= 70.0:
+        c_cap = int(round(38.0 * (((100.0 - eff_cloud) / 30.0) ** 1.1)))
+        cap = min(cap, c_cap)
+        reasons.append(f"{round(eff_cloud)}% cloud")
+    elif eff_cloud >= 55.0:
+        c_cap = int(round(59.0 - ((eff_cloud - 55.0) / 15.0) * 19.0))
+        cap = min(cap, c_cap)
+        reasons.append(f"{round(eff_cloud)}% cloud")
+
+    if peak_rain_prob >= 50.0:
+        cap = min(cap, 30)
+        reasons.append(f"{round(peak_rain_prob)}% rain")
+    elif peak_rain_prob >= 25.0:
+        cap = min(cap, 52)
+        reasons.append(f"{round(peak_rain_prob)}% rain")
+
+    final_score = max(0, min(raw_score, cap))
+    penalty = raw_score - final_score
+    reason = f"Capped ({' + '.join(reasons)})" if penalty > 0 else None
+    return final_score, penalty, reason
 
 
 def score_deep_sky(
@@ -607,8 +772,17 @@ def score_deep_sky(
         "dew": dew_pts,
         "wind": wind_pts,
     }
-    total = sum(subscores.values())
-    return {"score": total, "subscores": subscores}
+    raw_total = sum(subscores.values())
+    final_score, gate_penalty, gate_reason = apply_sky_gate(
+        raw_total, dark_weather.effective_cloud, dark_weather.peak_rain_prob
+    )
+    return {
+        "score": final_score,
+        "raw_score": raw_total,
+        "gate_penalty": gate_penalty,
+        "gate_reason": gate_reason,
+        "subscores": subscores,
+    }
 
 
 def score_lunar(
@@ -645,7 +819,7 @@ def score_lunar(
         alt_pts = 4.0 + 8.0 * clamp((eve_peak_alt - MIN_ALTITUDE) / (70.0 - MIN_ALTITUDE), 0.0, 1.0)
         alt_dur_pts = int(round(clamp(dur_pts + alt_pts, 0.0, 30.0)))
 
-    cloud_pts = int(round(20.0 * clamp((80.0 - lunar_weather.effective_cloud) / 80.0, 0.0, 1.0)))
+    cloud_pts = int(round(20.0 * clamp((80.0 - lunar_weather.lunar_effective_cloud) / 80.0, 0.0, 1.0)))
 
     wind_half = 5.0 * clamp((30.0 - lunar_weather.wind_kmh) / 20.0, 0.0, 1.0)
     dew_half = 5.0 * clamp((lunar_weather.dew_spread_c - 1.5) / 3.5, 0.0, 1.0)
@@ -657,8 +831,45 @@ def score_lunar(
         "cloud": cloud_pts,
         "steadiness": steadiness_pts,
     }
-    total = sum(subscores.values())
-    return {"score": total, "subscores": subscores}
+    raw_total = sum(subscores.values())
+    final_score, gate_penalty, gate_reason = apply_sky_gate(
+        raw_total, lunar_weather.lunar_effective_cloud, lunar_weather.peak_rain_prob
+    )
+    return {
+        "score": final_score,
+        "raw_score": raw_total,
+        "gate_penalty": gate_penalty,
+        "gate_reason": gate_reason,
+        "subscores": subscores,
+    }
+
+
+def build_hourly_strip(
+    weather_records: list[dict[str, Any]],
+    naut_start: datetime,
+    naut_end: datetime,
+    astro_start: datetime,
+    astro_end: datetime,
+) -> list[dict[str, Any]]:
+    win_start = naut_start - timedelta(minutes=30)
+    win_end = naut_end + timedelta(minutes=30)
+    out: list[dict[str, Any]] = []
+    for rec in weather_records:
+        dt = rec["dt"]
+        if win_start <= dt <= win_end:
+            out.append(
+                {
+                    "hour": dt.strftime("%H"),
+                    "time": dt.strftime("%H:%M"),
+                    "eff_cloud_pct": round(rec["eff_cloud"]),
+                    "low_pct": round(rec["low"]),
+                    "mid_pct": round(rec["mid"]),
+                    "high_pct": round(rec["high"]),
+                    "rain_prob_pct": round(rec["rain_prob"]),
+                    "is_dark": bool(astro_start <= dt <= astro_end),
+                }
+            )
+    return out
 
 
 def build_forecast() -> dict[str, Any]:
@@ -688,6 +899,7 @@ def build_forecast() -> dict[str, Any]:
             sun_win["astro_start"],
             sun_win["astro_end"],
             moon_info["illum_pct"],
+            weather_records,
         )
 
         deep_sky = score_deep_sky(
@@ -715,6 +927,30 @@ def build_forecast() -> dict[str, Any]:
             dew_risk = "Moderate"
         else:
             dew_risk = "Low"
+
+        model_disagreement = dark_weather.model_spread_pct >= 40
+        sorted_models = sorted(dark_weather.per_model_cloud.items(), key=lambda kv: kv[1])
+        model_breakdown_text = " · ".join(f"{lbl} {val}%" for lbl, val in sorted_models)
+        model_disagreement_message = (
+            f"Model Disagreement (±{dark_weather.model_spread_pct}%)"
+            if model_disagreement
+            else None
+        )
+
+        rain_alert = dark_weather.peak_rain_prob >= 25.0
+        rain_message = (
+            f"Rain Risk ({round(dark_weather.peak_rain_prob)}%)"
+            if rain_alert
+            else None
+        )
+
+        hourly_sky = build_hourly_strip(
+            weather_records,
+            sun_win["naut_start"],
+            sun_win["naut_end"],
+            sun_win["astro_start"],
+            sun_win["astro_end"],
+        )
 
         lunar_target = None
         if include_lunar_target:
@@ -747,6 +983,14 @@ def build_forecast() -> dict[str, Any]:
                 "pivot_to_moon": pivot_to_moon,
                 "defogger_alert": defogger_alert,
                 "defogger_message": "Enable DWARF 3 Lens Defogger" if defogger_alert else None,
+                "rain_alert": rain_alert,
+                "rain_message": rain_message,
+                "model_disagreement": model_disagreement,
+                "model_disagreement_message": model_disagreement_message,
+                "model_spread_pct": dark_weather.model_spread_pct,
+                "model_breakdown_text": model_breakdown_text,
+                "per_model_cloud": dark_weather.per_model_cloud,
+                "hourly_sky": hourly_sky,
                 "twilight": {
                     "sunset": format_hm(sun_win["sunset"], evening_date),
                     "sunrise": format_hm(sun_win["sunrise"], evening_date),
@@ -772,6 +1016,7 @@ def build_forecast() -> dict[str, Any]:
                 },
                 "weather_dark": {
                     "effective_cloud_pct": round(dark_weather.effective_cloud),
+                    "total_cloud_pct": round(dark_weather.total_cloud),
                     "cloud_low_pct": round(dark_weather.cloud_low),
                     "cloud_mid_pct": round(dark_weather.cloud_mid),
                     "cloud_high_pct": round(dark_weather.cloud_high),
@@ -781,11 +1026,14 @@ def build_forecast() -> dict[str, Any]:
                     "dew_risk": dew_risk,
                     "humidity_pct": round(dark_weather.humidity_pct),
                     "wind_kmh": round(dark_weather.wind_kmh, 1),
+                    "peak_rain_prob_pct": round(dark_weather.peak_rain_prob),
+                    "mean_rain_prob_pct": round(dark_weather.mean_rain_prob),
                 },
                 "weather_lunar": {
-                    "effective_cloud_pct": round(lunar_weather.effective_cloud),
+                    "effective_cloud_pct": round(lunar_weather.lunar_effective_cloud),
                     "dew_spread_c": round(lunar_weather.dew_spread_c, 1),
                     "wind_kmh": round(lunar_weather.wind_kmh, 1),
+                    "peak_rain_prob_pct": round(lunar_weather.peak_rain_prob),
                 },
                 "targets": top_targets,
                 "lunar_target": lunar_target,

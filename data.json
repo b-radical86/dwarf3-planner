@@ -18,8 +18,8 @@
     "mosaic_threshold_pct": 85
   },
   "min_altitude_deg": 30,
-  "generated_at_iso": "2026-12-10T14:42:30.441407+10:00",
-  "generated_at_display": "Thu 10 Dec 2026, 14:42 AEST",
+  "generated_at_iso": "2026-12-10T20:41:36.979935+10:00",
+  "generated_at_display": "Thu 10 Dec 2026, 20:41 AEST",
   "nights": [
     {
       "date": "2026-12-10",
@@ -28,27 +28,137 @@
       "display_date": "Thu, 10 Dec 2026",
       "is_tonight": true,
       "deep_sky": {
-        "score": 86,
+        "score": 37,
+        "raw_score": 57,
+        "gate_penalty": 20,
+        "gate_reason": "Capped (71% cloud)",
         "subscores": {
-          "cloud": 35,
+          "cloud": 4,
           "moon": 25,
           "darkness": 15,
-          "dew": 1,
+          "dew": 3,
           "wind": 10
         }
       },
       "lunar": {
-        "score": 27,
+        "score": 17,
+        "raw_score": 17,
+        "gate_penalty": 0,
+        "gate_reason": null,
         "subscores": {
           "phase_relief": 1,
           "altitude_duration": 2,
-          "cloud": 17,
+          "cloud": 7,
           "steadiness": 7
         }
       },
       "pivot_to_moon": false,
       "defogger_alert": true,
       "defogger_message": "Enable DWARF 3 Lens Defogger",
+      "rain_alert": false,
+      "rain_message": null,
+      "model_disagreement": true,
+      "model_disagreement_message": "Model Disagreement (\u00b177%)",
+      "model_spread_pct": 77,
+      "model_breakdown_text": "ECMWF 8% \u00b7 JMA 68% \u00b7 ICON 78% \u00b7 GFS 85%",
+      "per_model_cloud": {
+        "ECMWF": 8,
+        "ICON": 78,
+        "GFS": 85,
+        "JMA": 68
+      },
+      "hourly_sky": [
+        {
+          "hour": "20",
+          "time": "20:00",
+          "eff_cloud_pct": 78,
+          "low_pct": 9,
+          "mid_pct": 23,
+          "high_pct": 86,
+          "rain_prob_pct": 21,
+          "is_dark": false
+        },
+        {
+          "hour": "21",
+          "time": "21:00",
+          "eff_cloud_pct": 75,
+          "low_pct": 8,
+          "mid_pct": 21,
+          "high_pct": 80,
+          "rain_prob_pct": 22,
+          "is_dark": true
+        },
+        {
+          "hour": "22",
+          "time": "22:00",
+          "eff_cloud_pct": 71,
+          "low_pct": 4,
+          "mid_pct": 23,
+          "high_pct": 74,
+          "rain_prob_pct": 23,
+          "is_dark": true
+        },
+        {
+          "hour": "23",
+          "time": "23:00",
+          "eff_cloud_pct": 66,
+          "low_pct": 4,
+          "mid_pct": 17,
+          "high_pct": 67,
+          "rain_prob_pct": 20,
+          "is_dark": true
+        },
+        {
+          "hour": "00",
+          "time": "00:00",
+          "eff_cloud_pct": 71,
+          "low_pct": 9,
+          "mid_pct": 22,
+          "high_pct": 71,
+          "rain_prob_pct": 18,
+          "is_dark": true
+        },
+        {
+          "hour": "01",
+          "time": "01:00",
+          "eff_cloud_pct": 73,
+          "low_pct": 12,
+          "mid_pct": 24,
+          "high_pct": 73,
+          "rain_prob_pct": 15,
+          "is_dark": true
+        },
+        {
+          "hour": "02",
+          "time": "02:00",
+          "eff_cloud_pct": 69,
+          "low_pct": 14,
+          "mid_pct": 25,
+          "high_pct": 60,
+          "rain_prob_pct": 13,
+          "is_dark": true
+        },
+        {
+          "hour": "03",
+          "time": "03:00",
+          "eff_cloud_pct": 70,
+          "low_pct": 17,
+          "mid_pct": 28,
+          "high_pct": 56,
+          "rain_prob_pct": 12,
+          "is_dark": true
+        },
+        {
+          "hour": "04",
+          "time": "04:00",
+          "eff_cloud_pct": 70,
+          "low_pct": 21,
+          "mid_pct": 25,
+          "high_pct": 58,
+          "rain_prob_pct": 12,
+          "is_dark": false
+        }
+      ],
       "twilight": {
         "sunset": "18:35",
         "sunrise": "04:45 (+1d)",
@@ -73,21 +183,25 @@
         "evening_peak_alt_deg": 13.0
       },
       "weather_dark": {
-        "effective_cloud_pct": 10,
-        "cloud_low_pct": 0,
-        "cloud_mid_pct": 2,
-        "cloud_high_pct": 43,
-        "temp_c": 23.5,
-        "dew_point_c": 21.6,
-        "dew_spread_c": 1.9,
+        "effective_cloud_pct": 71,
+        "total_cloud_pct": 78,
+        "cloud_low_pct": 9,
+        "cloud_mid_pct": 23,
+        "cloud_high_pct": 70,
+        "temp_c": 24.2,
+        "dew_point_c": 21.8,
+        "dew_spread_c": 2.4,
         "dew_risk": "High",
-        "humidity_pct": 89,
-        "wind_kmh": 5.8
+        "humidity_pct": 87,
+        "wind_kmh": 4.5,
+        "peak_rain_prob_pct": 23,
+        "mean_rain_prob_pct": 18
       },
       "weather_lunar": {
-        "effective_cloud_pct": 10,
-        "dew_spread_c": 2.8,
-        "wind_kmh": 7.2
+        "effective_cloud_pct": 50,
+        "dew_spread_c": 3.2,
+        "wind_kmh": 6.3,
+        "peak_rain_prob_pct": 23
       },
       "targets": [
         {
@@ -107,6 +221,7 @@
           "best_window": "20:07 \u2013 23:07",
           "best_window_start_iso": "2026-12-10T20:07:29.323464+10:00",
           "best_window_end_iso": "2026-12-10T23:07:29.323464+10:00",
+          "window_cloud_pct": 72,
           "moon_separation_deg": 86,
           "dark_hours_above_min": 3.8
         },
@@ -127,6 +242,7 @@
           "best_window": "22:37 \u2013 01:37",
           "best_window_start_iso": "2026-12-10T22:37:29.323464+10:00",
           "best_window_end_iso": "2026-12-11T01:37:29.323464+10:00",
+          "window_cloud_pct": 70,
           "moon_separation_deg": 146,
           "dark_hours_above_min": 7.1
         },
@@ -144,9 +260,10 @@
           "set_below_min": "04:01 (+1d)",
           "peak_alt_deg": 64.4,
           "peak_time": "00:12 (+1d)",
-          "best_window": "22:47 \u2013 01:47",
-          "best_window_start_iso": "2026-12-10T22:47:29.323464+10:00",
-          "best_window_end_iso": "2026-12-11T01:47:29.323464+10:00",
+          "best_window": "22:42 \u2013 01:42",
+          "best_window_start_iso": "2026-12-10T22:42:29.323464+10:00",
+          "best_window_end_iso": "2026-12-11T01:42:29.323464+10:00",
+          "window_cloud_pct": 70,
           "moon_separation_deg": 150,
           "dark_hours_above_min": 6.8
         }
@@ -160,27 +277,137 @@
       "display_date": "Fri, 11 Dec 2026",
       "is_tonight": false,
       "deep_sky": {
-        "score": 85,
+        "score": 55,
+        "raw_score": 63,
+        "gate_penalty": 8,
+        "gate_reason": "Capped (58% cloud)",
         "subscores": {
-          "cloud": 35,
+          "cloud": 11,
           "moon": 25,
           "darkness": 15,
-          "dew": 0,
+          "dew": 2,
           "wind": 10
         }
       },
       "lunar": {
-        "score": 32,
+        "score": 21,
+        "raw_score": 21,
+        "gate_penalty": 0,
+        "gate_reason": null,
         "subscores": {
           "phase_relief": 3,
           "altitude_duration": 4,
-          "cloud": 20,
-          "steadiness": 5
+          "cloud": 7,
+          "steadiness": 7
         }
       },
       "pivot_to_moon": false,
       "defogger_alert": true,
       "defogger_message": "Enable DWARF 3 Lens Defogger",
+      "rain_alert": false,
+      "rain_message": null,
+      "model_disagreement": false,
+      "model_disagreement_message": null,
+      "model_spread_pct": 28,
+      "model_breakdown_text": "ICON 32% \u00b7 JMA 46% \u00b7 ECMWF 52% \u00b7 GFS 60%",
+      "per_model_cloud": {
+        "ECMWF": 52,
+        "ICON": 32,
+        "GFS": 60,
+        "JMA": 46
+      },
+      "hourly_sky": [
+        {
+          "hour": "20",
+          "time": "20:00",
+          "eff_cloud_pct": 67,
+          "low_pct": 46,
+          "mid_pct": 0,
+          "high_pct": 61,
+          "rain_prob_pct": 14,
+          "is_dark": false
+        },
+        {
+          "hour": "21",
+          "time": "21:00",
+          "eff_cloud_pct": 44,
+          "low_pct": 13,
+          "mid_pct": 5,
+          "high_pct": 35,
+          "rain_prob_pct": 14,
+          "is_dark": true
+        },
+        {
+          "hour": "22",
+          "time": "22:00",
+          "eff_cloud_pct": 55,
+          "low_pct": 30,
+          "mid_pct": 39,
+          "high_pct": 35,
+          "rain_prob_pct": 12,
+          "is_dark": true
+        },
+        {
+          "hour": "23",
+          "time": "23:00",
+          "eff_cloud_pct": 58,
+          "low_pct": 32,
+          "mid_pct": 35,
+          "high_pct": 33,
+          "rain_prob_pct": 8,
+          "is_dark": true
+        },
+        {
+          "hour": "00",
+          "time": "00:00",
+          "eff_cloud_pct": 70,
+          "low_pct": 46,
+          "mid_pct": 35,
+          "high_pct": 35,
+          "rain_prob_pct": 4,
+          "is_dark": true
+        },
+        {
+          "hour": "01",
+          "time": "01:00",
+          "eff_cloud_pct": 59,
+          "low_pct": 59,
+          "mid_pct": 2,
+          "high_pct": 0,
+          "rain_prob_pct": 1,
+          "is_dark": true
+        },
+        {
+          "hour": "02",
+          "time": "02:00",
+          "eff_cloud_pct": 60,
+          "low_pct": 60,
+          "mid_pct": 0,
+          "high_pct": 1,
+          "rain_prob_pct": 0,
+          "is_dark": true
+        },
+        {
+          "hour": "03",
+          "time": "03:00",
+          "eff_cloud_pct": 58,
+          "low_pct": 58,
+          "mid_pct": 0,
+          "high_pct": 2,
+          "rain_prob_pct": 0,
+          "is_dark": true
+        },
+        {
+          "hour": "04",
+          "time": "04:00",
+          "eff_cloud_pct": 52,
+          "low_pct": 52,
+          "mid_pct": 0,
+          "high_pct": 3,
+          "rain_prob_pct": 0,
+          "is_dark": false
+        }
+      ],
       "twilight": {
         "sunset": "18:36",
         "sunrise": "04:45 (+1d)",
@@ -205,21 +432,25 @@
         "evening_peak_alt_deg": 22.3
       },
       "weather_dark": {
-        "effective_cloud_pct": 11,
-        "cloud_low_pct": 24,
-        "cloud_mid_pct": 0,
-        "cloud_high_pct": 1,
-        "temp_c": 24.0,
-        "dew_point_c": 23.0,
-        "dew_spread_c": 1.0,
+        "effective_cloud_pct": 58,
+        "total_cloud_pct": 59,
+        "cloud_low_pct": 42,
+        "cloud_mid_pct": 16,
+        "cloud_high_pct": 23,
+        "temp_c": 24.6,
+        "dew_point_c": 22.5,
+        "dew_spread_c": 2.1,
         "dew_risk": "High",
-        "humidity_pct": 94,
-        "wind_kmh": 4.7
+        "humidity_pct": 89,
+        "wind_kmh": 5.4,
+        "peak_rain_prob_pct": 14,
+        "mean_rain_prob_pct": 6
       },
       "weather_lunar": {
-        "effective_cloud_pct": 1,
-        "dew_spread_c": 1.7,
-        "wind_kmh": 6.3
+        "effective_cloud_pct": 52,
+        "dew_spread_c": 2.7,
+        "wind_kmh": 7.3,
+        "peak_rain_prob_pct": 15
       },
       "targets": [
         {
@@ -239,6 +470,7 @@
           "best_window": "20:08 \u2013 23:08",
           "best_window_start_iso": "2026-12-11T20:08:16.465109+10:00",
           "best_window_end_iso": "2026-12-11T23:08:16.465109+10:00",
+          "window_cloud_pct": 54,
           "moon_separation_deg": 76,
           "dark_hours_above_min": 3.7
         },
@@ -256,9 +488,10 @@
           "set_below_min": "03:59 (+1d)",
           "peak_alt_deg": 68.0,
           "peak_time": "00:03 (+1d)",
-          "best_window": "22:38 \u2013 01:38",
-          "best_window_start_iso": "2026-12-11T22:38:16.465109+10:00",
-          "best_window_end_iso": "2026-12-12T01:38:16.465109+10:00",
+          "best_window": "22:28 \u2013 01:28",
+          "best_window_start_iso": "2026-12-11T22:28:16.465109+10:00",
+          "best_window_end_iso": "2026-12-12T01:28:16.465109+10:00",
+          "window_cloud_pct": 63,
           "moon_separation_deg": 142,
           "dark_hours_above_min": 7.1
         },
@@ -276,9 +509,10 @@
           "set_below_min": "03:57 (+1d)",
           "peak_alt_deg": 64.4,
           "peak_time": "00:08 (+1d)",
-          "best_window": "22:43 \u2013 01:43",
-          "best_window_start_iso": "2026-12-11T22:43:16.465109+10:00",
-          "best_window_end_iso": "2026-12-12T01:43:16.465109+10:00",
+          "best_window": "22:38 \u2013 01:38",
+          "best_window_start_iso": "2026-12-11T22:38:16.465109+10:00",
+          "best_window_end_iso": "2026-12-12T01:38:16.465109+10:00",
+          "window_cloud_pct": 63,
           "moon_separation_deg": 145,
           "dark_hours_above_min": 6.9
         }
@@ -292,27 +526,137 @@
       "display_date": "Sat, 12 Dec 2026",
       "is_tonight": false,
       "deep_sky": {
-        "score": 84,
+        "score": 42,
+        "raw_score": 56,
+        "gate_penalty": 14,
+        "gate_reason": "Capped (68% cloud)",
         "subscores": {
-          "cloud": 35,
+          "cloud": 6,
           "moon": 24,
           "darkness": 15,
-          "dew": 0,
-          "wind": 10
+          "dew": 2,
+          "wind": 9
         }
       },
       "lunar": {
-        "score": 38,
+        "score": 34,
+        "raw_score": 34,
+        "gate_penalty": 0,
+        "gate_reason": null,
         "subscores": {
           "phase_relief": 6,
           "altitude_duration": 5,
-          "cloud": 20,
-          "steadiness": 7
+          "cloud": 14,
+          "steadiness": 9
         }
       },
       "pivot_to_moon": false,
       "defogger_alert": true,
       "defogger_message": "Enable DWARF 3 Lens Defogger",
+      "rain_alert": false,
+      "rain_message": null,
+      "model_disagreement": true,
+      "model_disagreement_message": "Model Disagreement (\u00b158%)",
+      "model_spread_pct": 58,
+      "model_breakdown_text": "ECMWF 26% \u00b7 JMA 54% \u00b7 ICON 75% \u00b7 GFS 84%",
+      "per_model_cloud": {
+        "ECMWF": 26,
+        "ICON": 75,
+        "GFS": 84,
+        "JMA": 54
+      },
+      "hourly_sky": [
+        {
+          "hour": "20",
+          "time": "20:00",
+          "eff_cloud_pct": 52,
+          "low_pct": 17,
+          "mid_pct": 1,
+          "high_pct": 46,
+          "rain_prob_pct": 1,
+          "is_dark": false
+        },
+        {
+          "hour": "21",
+          "time": "21:00",
+          "eff_cloud_pct": 63,
+          "low_pct": 26,
+          "mid_pct": 16,
+          "high_pct": 46,
+          "rain_prob_pct": 2,
+          "is_dark": true
+        },
+        {
+          "hour": "22",
+          "time": "22:00",
+          "eff_cloud_pct": 70,
+          "low_pct": 29,
+          "mid_pct": 24,
+          "high_pct": 53,
+          "rain_prob_pct": 2,
+          "is_dark": true
+        },
+        {
+          "hour": "23",
+          "time": "23:00",
+          "eff_cloud_pct": 70,
+          "low_pct": 28,
+          "mid_pct": 21,
+          "high_pct": 54,
+          "rain_prob_pct": 2,
+          "is_dark": true
+        },
+        {
+          "hour": "00",
+          "time": "00:00",
+          "eff_cloud_pct": 70,
+          "low_pct": 29,
+          "mid_pct": 17,
+          "high_pct": 58,
+          "rain_prob_pct": 1,
+          "is_dark": true
+        },
+        {
+          "hour": "01",
+          "time": "01:00",
+          "eff_cloud_pct": 70,
+          "low_pct": 28,
+          "mid_pct": 14,
+          "high_pct": 61,
+          "rain_prob_pct": 1,
+          "is_dark": true
+        },
+        {
+          "hour": "02",
+          "time": "02:00",
+          "eff_cloud_pct": 70,
+          "low_pct": 28,
+          "mid_pct": 15,
+          "high_pct": 63,
+          "rain_prob_pct": 1,
+          "is_dark": true
+        },
+        {
+          "hour": "03",
+          "time": "03:00",
+          "eff_cloud_pct": 70,
+          "low_pct": 26,
+          "mid_pct": 12,
+          "high_pct": 65,
+          "rain_prob_pct": 0,
+          "is_dark": true
+        },
+        {
+          "hour": "04",
+          "time": "04:00",
+          "eff_cloud_pct": 67,
+          "low_pct": 26,
+          "mid_pct": 2,
+          "high_pct": 66,
+          "rain_prob_pct": 0,
+          "is_dark": false
+        }
+      ],
       "twilight": {
         "sunset": "18:37",
         "sunrise": "04:46 (+1d)",
@@ -337,43 +681,27 @@
         "evening_peak_alt_deg": 31.3
       },
       "weather_dark": {
-        "effective_cloud_pct": 10,
-        "cloud_low_pct": 8,
-        "cloud_mid_pct": 0,
-        "cloud_high_pct": 27,
-        "temp_c": 23.7,
+        "effective_cloud_pct": 68,
+        "total_cloud_pct": 75,
+        "cloud_low_pct": 27,
+        "cloud_mid_pct": 16,
+        "cloud_high_pct": 57,
+        "temp_c": 24.6,
         "dew_point_c": 22.4,
-        "dew_spread_c": 1.3,
+        "dew_spread_c": 2.2,
         "dew_risk": "High",
-        "humidity_pct": 93,
-        "wind_kmh": 10.2
+        "humidity_pct": 88,
+        "wind_kmh": 11.3,
+        "peak_rain_prob_pct": 2,
+        "mean_rain_prob_pct": 1
       },
       "weather_lunar": {
-        "effective_cloud_pct": 1,
-        "dew_spread_c": 3.5,
-        "wind_kmh": 13.8
+        "effective_cloud_pct": 25,
+        "dew_spread_c": 4.8,
+        "wind_kmh": 14.2,
+        "peak_rain_prob_pct": 1
       },
       "targets": [
-        {
-          "name": "Orion Nebula",
-          "catalog_id": "M42",
-          "category": "Emission",
-          "size_arcmin": "85'x60'",
-          "magnitude": 4.0,
-          "recommended_filter": "Duo-Band",
-          "starting_point": "Starting point: 15s subs \u00b7 Gain 60 \u00b7 45\u201360 min total",
-          "mosaic_recommended": false,
-          "mosaic_label": null,
-          "rise_above_min": "20:05",
-          "set_below_min": "03:55 (+1d)",
-          "peak_alt_deg": 68.0,
-          "peak_time": "23:59",
-          "best_window": "22:34 \u2013 01:34",
-          "best_window_start_iso": "2026-12-12T22:34:02.271741+10:00",
-          "best_window_end_iso": "2026-12-13T01:34:02.271741+10:00",
-          "moon_separation_deg": 135,
-          "dark_hours_above_min": 7.2
-        },
         {
           "name": "Sculptor Galaxy",
           "catalog_id": "NGC 253",
@@ -391,8 +719,30 @@
           "best_window": "20:09 \u2013 23:09",
           "best_window_start_iso": "2026-12-12T20:09:02.271741+10:00",
           "best_window_end_iso": "2026-12-12T23:09:02.271741+10:00",
+          "window_cloud_pct": 65,
           "moon_separation_deg": 66,
           "dark_hours_above_min": 3.6
+        },
+        {
+          "name": "Orion Nebula",
+          "catalog_id": "M42",
+          "category": "Emission",
+          "size_arcmin": "85'x60'",
+          "magnitude": 4.0,
+          "recommended_filter": "Duo-Band",
+          "starting_point": "Starting point: 15s subs \u00b7 Gain 60 \u00b7 45\u201360 min total",
+          "mosaic_recommended": false,
+          "mosaic_label": null,
+          "rise_above_min": "20:05",
+          "set_below_min": "03:55 (+1d)",
+          "peak_alt_deg": 68.0,
+          "peak_time": "23:59",
+          "best_window": "22:34 \u2013 01:34",
+          "best_window_start_iso": "2026-12-12T22:34:02.271741+10:00",
+          "best_window_end_iso": "2026-12-13T01:34:02.271741+10:00",
+          "window_cloud_pct": 70,
+          "moon_separation_deg": 135,
+          "dark_hours_above_min": 7.2
         },
         {
           "name": "Flame & Horsehead Region",
@@ -411,6 +761,7 @@
           "best_window": "22:39 \u2013 01:39",
           "best_window_start_iso": "2026-12-12T22:39:02.271741+10:00",
           "best_window_end_iso": "2026-12-13T01:39:02.271741+10:00",
+          "window_cloud_pct": 70,
           "moon_separation_deg": 138,
           "dark_hours_above_min": 6.9
         }
@@ -424,27 +775,137 @@
       "display_date": "Sun, 13 Dec 2026",
       "is_tonight": false,
       "deep_sky": {
-        "score": 79,
+        "score": 41,
+        "raw_score": 56,
+        "gate_penalty": 15,
+        "gate_reason": "Capped (69% cloud)",
         "subscores": {
-          "cloud": 31,
+          "cloud": 5,
           "moon": 23,
           "darkness": 15,
-          "dew": 0,
+          "dew": 3,
           "wind": 10
         }
       },
       "lunar": {
-        "score": 40,
+        "score": 35,
+        "raw_score": 35,
+        "gate_penalty": 0,
+        "gate_reason": null,
         "subscores": {
           "phase_relief": 10,
           "altitude_duration": 10,
-          "cloud": 14,
-          "steadiness": 6
+          "cloud": 7,
+          "steadiness": 8
         }
       },
       "pivot_to_moon": false,
       "defogger_alert": true,
       "defogger_message": "Enable DWARF 3 Lens Defogger",
+      "rain_alert": false,
+      "rain_message": null,
+      "model_disagreement": true,
+      "model_disagreement_message": "Model Disagreement (\u00b152%)",
+      "model_spread_pct": 52,
+      "model_breakdown_text": "JMA 25% \u00b7 ECMWF 67% \u00b7 GFS 70% \u00b7 ICON 77%",
+      "per_model_cloud": {
+        "ECMWF": 67,
+        "ICON": 77,
+        "GFS": 70,
+        "JMA": 25
+      },
+      "hourly_sky": [
+        {
+          "hour": "20",
+          "time": "20:00",
+          "eff_cloud_pct": 74,
+          "low_pct": 25,
+          "mid_pct": 0,
+          "high_pct": 78,
+          "rain_prob_pct": 2,
+          "is_dark": false
+        },
+        {
+          "hour": "21",
+          "time": "21:00",
+          "eff_cloud_pct": 69,
+          "low_pct": 32,
+          "mid_pct": 12,
+          "high_pct": 65,
+          "rain_prob_pct": 4,
+          "is_dark": true
+        },
+        {
+          "hour": "22",
+          "time": "22:00",
+          "eff_cloud_pct": 66,
+          "low_pct": 38,
+          "mid_pct": 2,
+          "high_pct": 53,
+          "rain_prob_pct": 4,
+          "is_dark": true
+        },
+        {
+          "hour": "23",
+          "time": "23:00",
+          "eff_cloud_pct": 70,
+          "low_pct": 41,
+          "mid_pct": 2,
+          "high_pct": 56,
+          "rain_prob_pct": 4,
+          "is_dark": true
+        },
+        {
+          "hour": "00",
+          "time": "00:00",
+          "eff_cloud_pct": 78,
+          "low_pct": 46,
+          "mid_pct": 10,
+          "high_pct": 60,
+          "rain_prob_pct": 2,
+          "is_dark": true
+        },
+        {
+          "hour": "01",
+          "time": "01:00",
+          "eff_cloud_pct": 83,
+          "low_pct": 48,
+          "mid_pct": 2,
+          "high_pct": 65,
+          "rain_prob_pct": 1,
+          "is_dark": true
+        },
+        {
+          "hour": "02",
+          "time": "02:00",
+          "eff_cloud_pct": 62,
+          "low_pct": 45,
+          "mid_pct": 2,
+          "high_pct": 28,
+          "rain_prob_pct": 0,
+          "is_dark": true
+        },
+        {
+          "hour": "03",
+          "time": "03:00",
+          "eff_cloud_pct": 50,
+          "low_pct": 38,
+          "mid_pct": 2,
+          "high_pct": 16,
+          "rain_prob_pct": 0,
+          "is_dark": true
+        },
+        {
+          "hour": "04",
+          "time": "04:00",
+          "eff_cloud_pct": 36,
+          "low_pct": 31,
+          "mid_pct": 2,
+          "high_pct": 5,
+          "rain_prob_pct": 0,
+          "is_dark": false
+        }
+      ],
       "twilight": {
         "sunset": "18:37",
         "sunrise": "04:46 (+1d)",
@@ -469,21 +930,25 @@
         "evening_peak_alt_deg": 39.8
       },
       "weather_dark": {
-        "effective_cloud_pct": 18,
-        "cloud_low_pct": 18,
-        "cloud_mid_pct": 0,
-        "cloud_high_pct": 44,
-        "temp_c": 23.3,
-        "dew_point_c": 21.7,
-        "dew_spread_c": 1.6,
+        "effective_cloud_pct": 69,
+        "total_cloud_pct": 74,
+        "cloud_low_pct": 40,
+        "cloud_mid_pct": 4,
+        "cloud_high_pct": 52,
+        "temp_c": 24.0,
+        "dew_point_c": 21.4,
+        "dew_spread_c": 2.6,
         "dew_risk": "High",
-        "humidity_pct": 91,
-        "wind_kmh": 8.3
+        "humidity_pct": 86,
+        "wind_kmh": 10.1,
+        "peak_rain_prob_pct": 4,
+        "mean_rain_prob_pct": 2
       },
       "weather_lunar": {
-        "effective_cloud_pct": 23,
-        "dew_spread_c": 3.2,
-        "wind_kmh": 15.3
+        "effective_cloud_pct": 51,
+        "dew_spread_c": 4.6,
+        "wind_kmh": 14.5,
+        "peak_rain_prob_pct": 1
       },
       "targets": [
         {
@@ -500,9 +965,10 @@
           "set_below_min": "03:51 (+1d)",
           "peak_alt_deg": 68.0,
           "peak_time": "23:54",
-          "best_window": "22:29 \u2013 01:29",
-          "best_window_start_iso": "2026-12-13T22:29:46.684807+10:00",
-          "best_window_end_iso": "2026-12-14T01:29:46.684807+10:00",
+          "best_window": "22:04 \u2013 01:04",
+          "best_window_start_iso": "2026-12-13T22:04:46.684807+10:00",
+          "best_window_end_iso": "2026-12-14T01:04:46.684807+10:00",
+          "window_cloud_pct": 74,
           "moon_separation_deg": 127,
           "dark_hours_above_min": 7.1
         },
@@ -523,6 +989,7 @@
           "best_window": "20:09 \u2013 23:09",
           "best_window_start_iso": "2026-12-13T20:09:46.684807+10:00",
           "best_window_end_iso": "2026-12-13T23:09:46.684807+10:00",
+          "window_cloud_pct": 69,
           "moon_separation_deg": 56,
           "dark_hours_above_min": 3.5
         },
@@ -540,9 +1007,10 @@
           "set_below_min": "03:49 (+1d)",
           "peak_alt_deg": 64.4,
           "peak_time": "23:59",
-          "best_window": "22:34 \u2013 01:34",
-          "best_window_start_iso": "2026-12-13T22:34:46.684807+10:00",
-          "best_window_end_iso": "2026-12-14T01:34:46.684807+10:00",
+          "best_window": "22:09 \u2013 01:09",
+          "best_window_start_iso": "2026-12-13T22:09:46.684807+10:00",
+          "best_window_end_iso": "2026-12-14T01:09:46.684807+10:00",
+          "window_cloud_pct": 74,
           "moon_separation_deg": 130,
           "dark_hours_above_min": 6.9
         }
@@ -556,27 +1024,137 @@
       "display_date": "Mon, 14 Dec 2026",
       "is_tonight": false,
       "deep_sky": {
-        "score": 85,
+        "score": 63,
+        "raw_score": 63,
+        "gate_penalty": 0,
+        "gate_reason": null,
         "subscores": {
-          "cloud": 36,
+          "cloud": 14,
           "moon": 22,
           "darkness": 15,
-          "dew": 2,
-          "wind": 10
+          "dew": 3,
+          "wind": 9
         }
       },
       "lunar": {
-        "score": 56,
+        "score": 45,
+        "raw_score": 45,
+        "gate_penalty": 0,
+        "gate_reason": null,
         "subscores": {
           "phase_relief": 16,
           "altitude_duration": 14,
-          "cloud": 19,
+          "cloud": 8,
           "steadiness": 7
         }
       },
       "pivot_to_moon": false,
       "defogger_alert": true,
       "defogger_message": "Enable DWARF 3 Lens Defogger",
+      "rain_alert": false,
+      "rain_message": null,
+      "model_disagreement": false,
+      "model_disagreement_message": null,
+      "model_spread_pct": 38,
+      "model_breakdown_text": "ECMWF 31% \u00b7 GFS 32% \u00b7 ICON 49% \u00b7 JMA 69%",
+      "per_model_cloud": {
+        "ECMWF": 31,
+        "ICON": 49,
+        "GFS": 32,
+        "JMA": 69
+      },
+      "hourly_sky": [
+        {
+          "hour": "20",
+          "time": "20:00",
+          "eff_cloud_pct": 59,
+          "low_pct": 36,
+          "mid_pct": 0,
+          "high_pct": 45,
+          "rain_prob_pct": 0,
+          "is_dark": false
+        },
+        {
+          "hour": "21",
+          "time": "21:00",
+          "eff_cloud_pct": 56,
+          "low_pct": 44,
+          "mid_pct": 0,
+          "high_pct": 28,
+          "rain_prob_pct": 0,
+          "is_dark": true
+        },
+        {
+          "hour": "22",
+          "time": "22:00",
+          "eff_cloud_pct": 55,
+          "low_pct": 50,
+          "mid_pct": 0,
+          "high_pct": 15,
+          "rain_prob_pct": 0,
+          "is_dark": true
+        },
+        {
+          "hour": "23",
+          "time": "23:00",
+          "eff_cloud_pct": 56,
+          "low_pct": 50,
+          "mid_pct": 0,
+          "high_pct": 18,
+          "rain_prob_pct": 0,
+          "is_dark": true
+        },
+        {
+          "hour": "00",
+          "time": "00:00",
+          "eff_cloud_pct": 69,
+          "low_pct": 42,
+          "mid_pct": 0,
+          "high_pct": 52,
+          "rain_prob_pct": 0,
+          "is_dark": true
+        },
+        {
+          "hour": "01",
+          "time": "01:00",
+          "eff_cloud_pct": 48,
+          "low_pct": 37,
+          "mid_pct": 0,
+          "high_pct": 24,
+          "rain_prob_pct": 0,
+          "is_dark": true
+        },
+        {
+          "hour": "02",
+          "time": "02:00",
+          "eff_cloud_pct": 41,
+          "low_pct": 33,
+          "mid_pct": 0,
+          "high_pct": 20,
+          "rain_prob_pct": 0,
+          "is_dark": true
+        },
+        {
+          "hour": "03",
+          "time": "03:00",
+          "eff_cloud_pct": 38,
+          "low_pct": 32,
+          "mid_pct": 0,
+          "high_pct": 14,
+          "rain_prob_pct": 1,
+          "is_dark": true
+        },
+        {
+          "hour": "04",
+          "time": "04:00",
+          "eff_cloud_pct": 23,
+          "low_pct": 19,
+          "mid_pct": 0,
+          "high_pct": 8,
+          "rain_prob_pct": 1,
+          "is_dark": false
+        }
+      ],
       "twilight": {
         "sunset": "18:38",
         "sunrise": "04:46 (+1d)",
@@ -601,21 +1179,25 @@
         "evening_peak_alt_deg": 47.5
       },
       "weather_dark": {
-        "effective_cloud_pct": 7,
-        "cloud_low_pct": 10,
+        "effective_cloud_pct": 53,
+        "total_cloud_pct": 55,
+        "cloud_low_pct": 41,
         "cloud_mid_pct": 0,
-        "cloud_high_pct": 11,
-        "temp_c": 23.8,
-        "dew_point_c": 21.6,
-        "dew_spread_c": 2.3,
+        "cloud_high_pct": 26,
+        "temp_c": 24.2,
+        "dew_point_c": 21.5,
+        "dew_spread_c": 2.7,
         "dew_risk": "High",
-        "humidity_pct": 87,
-        "wind_kmh": 10.6
+        "humidity_pct": 85,
+        "wind_kmh": 11.9,
+        "peak_rain_prob_pct": 1,
+        "mean_rain_prob_pct": 0
       },
       "weather_lunar": {
-        "effective_cloud_pct": 6,
-        "dew_spread_c": 3.6,
-        "wind_kmh": 13.9
+        "effective_cloud_pct": 47,
+        "dew_spread_c": 4.5,
+        "wind_kmh": 17.3,
+        "peak_rain_prob_pct": 0
       },
       "targets": [
         {
@@ -632,9 +1214,10 @@
           "set_below_min": "03:47 (+1d)",
           "peak_alt_deg": 68.0,
           "peak_time": "23:50",
-          "best_window": "22:25 \u2013 01:25",
-          "best_window_start_iso": "2026-12-14T22:25:29.647479+10:00",
-          "best_window_end_iso": "2026-12-15T01:25:29.647479+10:00",
+          "best_window": "22:45 \u2013 01:45",
+          "best_window_start_iso": "2026-12-14T22:45:29.647479+10:00",
+          "best_window_end_iso": "2026-12-15T01:45:29.647479+10:00",
+          "window_cloud_pct": 56,
           "moon_separation_deg": 117,
           "dark_hours_above_min": 7.1
         },
@@ -652,9 +1235,10 @@
           "set_below_min": "03:45 (+1d)",
           "peak_alt_deg": 64.4,
           "peak_time": "00:00 (+1d)",
-          "best_window": "22:30 \u2013 01:30",
-          "best_window_start_iso": "2026-12-14T22:30:29.647479+10:00",
-          "best_window_end_iso": "2026-12-15T01:30:29.647479+10:00",
+          "best_window": "22:50 \u2013 01:50",
+          "best_window_start_iso": "2026-12-14T22:50:29.647479+10:00",
+          "best_window_end_iso": "2026-12-15T01:50:29.647479+10:00",
+          "window_cloud_pct": 56,
           "moon_separation_deg": 120,
           "dark_hours_above_min": 7.0
         },
@@ -675,23 +1259,12 @@
           "best_window": "20:10 \u2013 23:10",
           "best_window_start_iso": "2026-12-14T20:10:29.647479+10:00",
           "best_window_end_iso": "2026-12-14T23:10:29.647479+10:00",
+          "window_cloud_pct": 56,
           "moon_separation_deg": 47,
           "dark_hours_above_min": 3.4
         }
       ],
-      "lunar_target": {
-        "name": "The Moon (Waxing Crescent)",
-        "moonrise": "08:52",
-        "moonset": "22:22",
-        "peak_alt_deg": 47.5,
-        "peak_time": "18:38",
-        "best_window": "18:38 \u2013 20:03",
-        "terminator_highlights": [
-          "Theophilus, Cyrillus & Catharina",
-          "Posidonius & Atlas"
-        ],
-        "starting_point": "Starting point: Video / Lucky Imaging mode (4K 30fps, 1000\u20132000 frames) \u00b7 Shutter 1/500s\u20131/1000s \u00b7 Gain 0\u201310 \u00b7 Astro (VIS)"
-      }
+      "lunar_target": null
     },
     {
       "date": "2026-12-15",
@@ -700,27 +1273,137 @@
       "display_date": "Tue, 15 Dec 2026",
       "is_tonight": false,
       "deep_sky": {
-        "score": 86,
+        "score": 76,
+        "raw_score": 76,
+        "gate_penalty": 0,
+        "gate_reason": null,
         "subscores": {
-          "cloud": 37,
+          "cloud": 26,
           "moon": 20,
           "darkness": 15,
-          "dew": 4,
-          "wind": 10
+          "dew": 6,
+          "wind": 9
         }
       },
       "lunar": {
-        "score": 62,
+        "score": 61,
+        "raw_score": 61,
+        "gate_penalty": 0,
+        "gate_reason": null,
         "subscores": {
           "phase_relief": 22,
           "altitude_duration": 17,
-          "cloud": 15,
+          "cloud": 14,
           "steadiness": 8
         }
       },
       "pivot_to_moon": false,
-      "defogger_alert": true,
-      "defogger_message": "Enable DWARF 3 Lens Defogger",
+      "defogger_alert": false,
+      "defogger_message": null,
+      "rain_alert": false,
+      "rain_message": null,
+      "model_disagreement": false,
+      "model_disagreement_message": null,
+      "model_spread_pct": 24,
+      "model_breakdown_text": "GFS 9% \u00b7 ICON 13% \u00b7 ECMWF 32% \u00b7 JMA 33%",
+      "per_model_cloud": {
+        "ECMWF": 32,
+        "ICON": 13,
+        "GFS": 9,
+        "JMA": 33
+      },
+      "hourly_sky": [
+        {
+          "hour": "20",
+          "time": "20:00",
+          "eff_cloud_pct": 38,
+          "low_pct": 0,
+          "mid_pct": 1,
+          "high_pct": 44,
+          "rain_prob_pct": 8,
+          "is_dark": false
+        },
+        {
+          "hour": "21",
+          "time": "21:00",
+          "eff_cloud_pct": 34,
+          "low_pct": 0,
+          "mid_pct": 1,
+          "high_pct": 39,
+          "rain_prob_pct": 10,
+          "is_dark": true
+        },
+        {
+          "hour": "22",
+          "time": "22:00",
+          "eff_cloud_pct": 29,
+          "low_pct": 1,
+          "mid_pct": 1,
+          "high_pct": 33,
+          "rain_prob_pct": 11,
+          "is_dark": true
+        },
+        {
+          "hour": "23",
+          "time": "23:00",
+          "eff_cloud_pct": 26,
+          "low_pct": 1,
+          "mid_pct": 4,
+          "high_pct": 26,
+          "rain_prob_pct": 11,
+          "is_dark": true
+        },
+        {
+          "hour": "00",
+          "time": "00:00",
+          "eff_cloud_pct": 20,
+          "low_pct": 2,
+          "mid_pct": 8,
+          "high_pct": 15,
+          "rain_prob_pct": 11,
+          "is_dark": true
+        },
+        {
+          "hour": "01",
+          "time": "01:00",
+          "eff_cloud_pct": 19,
+          "low_pct": 3,
+          "mid_pct": 12,
+          "high_pct": 10,
+          "rain_prob_pct": 10,
+          "is_dark": true
+        },
+        {
+          "hour": "02",
+          "time": "02:00",
+          "eff_cloud_pct": 25,
+          "low_pct": 3,
+          "mid_pct": 16,
+          "high_pct": 14,
+          "rain_prob_pct": 10,
+          "is_dark": true
+        },
+        {
+          "hour": "03",
+          "time": "03:00",
+          "eff_cloud_pct": 34,
+          "low_pct": 4,
+          "mid_pct": 21,
+          "high_pct": 21,
+          "rain_prob_pct": 9,
+          "is_dark": true
+        },
+        {
+          "hour": "04",
+          "time": "04:00",
+          "eff_cloud_pct": 43,
+          "low_pct": 5,
+          "mid_pct": 26,
+          "high_pct": 30,
+          "rain_prob_pct": 9,
+          "is_dark": false
+        }
+      ],
       "twilight": {
         "sunset": "18:39",
         "sunrise": "04:47 (+1d)",
@@ -745,21 +1428,25 @@
         "evening_peak_alt_deg": 53.8
       },
       "weather_dark": {
-        "effective_cloud_pct": 5,
-        "cloud_low_pct": 1,
-        "cloud_mid_pct": 2,
-        "cloud_high_pct": 17,
-        "temp_c": 24.0,
-        "dew_point_c": 21.3,
-        "dew_spread_c": 2.8,
-        "dew_risk": "High",
-        "humidity_pct": 84,
-        "wind_kmh": 10.3
+        "effective_cloud_pct": 27,
+        "total_cloud_pct": 30,
+        "cloud_low_pct": 2,
+        "cloud_mid_pct": 8,
+        "cloud_high_pct": 24,
+        "temp_c": 23.9,
+        "dew_point_c": 20.3,
+        "dew_spread_c": 3.5,
+        "dew_risk": "Moderate",
+        "humidity_pct": 81,
+        "wind_kmh": 11.1,
+        "peak_rain_prob_pct": 11,
+        "mean_rain_prob_pct": 10
       },
       "weather_lunar": {
-        "effective_cloud_pct": 20,
-        "dew_spread_c": 4.2,
-        "wind_kmh": 15.1
+        "effective_cloud_pct": 24,
+        "dew_spread_c": 5.1,
+        "wind_kmh": 16.8,
+        "peak_rain_prob_pct": 10
       },
       "targets": [
         {
@@ -779,6 +1466,7 @@
           "best_window": "22:31 \u2013 01:31",
           "best_window_start_iso": "2026-12-15T22:31:11.104926+10:00",
           "best_window_end_iso": "2026-12-16T01:31:11.104926+10:00",
+          "window_cloud_pct": 22,
           "moon_separation_deg": 108,
           "dark_hours_above_min": 7.1
         },
@@ -799,6 +1487,7 @@
           "best_window": "22:41 \u2013 01:41",
           "best_window_start_iso": "2026-12-15T22:41:11.104926+10:00",
           "best_window_end_iso": "2026-12-16T01:41:11.104926+10:00",
+          "window_cloud_pct": 22,
           "moon_separation_deg": 110,
           "dark_hours_above_min": 7.1
         },
@@ -819,6 +1508,7 @@
           "best_window": "20:11 \u2013 23:11",
           "best_window_start_iso": "2026-12-15T20:11:11.104926+10:00",
           "best_window_end_iso": "2026-12-15T23:11:11.104926+10:00",
+          "window_cloud_pct": 31,
           "moon_separation_deg": 40,
           "dark_hours_above_min": 3.3
         }
@@ -844,27 +1534,137 @@
       "display_date": "Wed, 16 Dec 2026",
       "is_tonight": false,
       "deep_sky": {
-        "score": 65,
+        "score": 3,
+        "raw_score": 45,
+        "gate_penalty": 42,
+        "gate_reason": "Capped (97% cloud + 36% rain)",
         "subscores": {
-          "cloud": 19,
+          "cloud": 0,
           "moon": 18,
           "darkness": 15,
-          "dew": 4,
-          "wind": 9
+          "dew": 2,
+          "wind": 10
         }
       },
       "lunar": {
-        "score": 64,
+        "score": 12,
+        "raw_score": 56,
+        "gate_penalty": 44,
+        "gate_reason": "Capped (90% cloud + 37% rain)",
         "subscores": {
           "phase_relief": 27,
           "altitude_duration": 20,
-          "cloud": 8,
+          "cloud": 0,
           "steadiness": 9
         }
       },
       "pivot_to_moon": false,
       "defogger_alert": true,
       "defogger_message": "Enable DWARF 3 Lens Defogger",
+      "rain_alert": true,
+      "rain_message": "Rain Risk (36%)",
+      "model_disagreement": false,
+      "model_disagreement_message": null,
+      "model_spread_pct": 6,
+      "model_breakdown_text": "ICON 93% \u00b7 JMA 93% \u00b7 ECMWF 99% \u00b7 GFS 99%",
+      "per_model_cloud": {
+        "ECMWF": 99,
+        "ICON": 93,
+        "GFS": 99,
+        "JMA": 93
+      },
+      "hourly_sky": [
+        {
+          "hour": "20",
+          "time": "20:00",
+          "eff_cloud_pct": 97,
+          "low_pct": 59,
+          "mid_pct": 73,
+          "high_pct": 96,
+          "rain_prob_pct": 36,
+          "is_dark": false
+        },
+        {
+          "hour": "21",
+          "time": "21:00",
+          "eff_cloud_pct": 98,
+          "low_pct": 58,
+          "mid_pct": 79,
+          "high_pct": 96,
+          "rain_prob_pct": 33,
+          "is_dark": true
+        },
+        {
+          "hour": "22",
+          "time": "22:00",
+          "eff_cloud_pct": 98,
+          "low_pct": 57,
+          "mid_pct": 82,
+          "high_pct": 95,
+          "rain_prob_pct": 31,
+          "is_dark": true
+        },
+        {
+          "hour": "23",
+          "time": "23:00",
+          "eff_cloud_pct": 98,
+          "low_pct": 59,
+          "mid_pct": 83,
+          "high_pct": 94,
+          "rain_prob_pct": 30,
+          "is_dark": true
+        },
+        {
+          "hour": "00",
+          "time": "00:00",
+          "eff_cloud_pct": 98,
+          "low_pct": 61,
+          "mid_pct": 83,
+          "high_pct": 92,
+          "rain_prob_pct": 29,
+          "is_dark": true
+        },
+        {
+          "hour": "01",
+          "time": "01:00",
+          "eff_cloud_pct": 97,
+          "low_pct": 62,
+          "mid_pct": 83,
+          "high_pct": 90,
+          "rain_prob_pct": 28,
+          "is_dark": true
+        },
+        {
+          "hour": "02",
+          "time": "02:00",
+          "eff_cloud_pct": 96,
+          "low_pct": 59,
+          "mid_pct": 82,
+          "high_pct": 81,
+          "rain_prob_pct": 26,
+          "is_dark": true
+        },
+        {
+          "hour": "03",
+          "time": "03:00",
+          "eff_cloud_pct": 95,
+          "low_pct": 54,
+          "mid_pct": 82,
+          "high_pct": 72,
+          "rain_prob_pct": 25,
+          "is_dark": true
+        },
+        {
+          "hour": "04",
+          "time": "04:00",
+          "eff_cloud_pct": 94,
+          "low_pct": 52,
+          "mid_pct": 81,
+          "high_pct": 63,
+          "rain_prob_pct": 23,
+          "is_dark": false
+        }
+      ],
       "twilight": {
         "sunset": "18:39",
         "sunrise": "04:47 (+1d)",
@@ -889,21 +1689,25 @@
         "evening_peak_alt_deg": 57.6
       },
       "weather_dark": {
-        "effective_cloud_pct": 43,
-        "cloud_low_pct": 2,
-        "cloud_mid_pct": 73,
-        "cloud_high_pct": 80,
-        "temp_c": 24.2,
-        "dew_point_c": 21.5,
-        "dew_spread_c": 2.8,
+        "effective_cloud_pct": 97,
+        "total_cloud_pct": 98,
+        "cloud_low_pct": 59,
+        "cloud_mid_pct": 82,
+        "cloud_high_pct": 90,
+        "temp_c": 23.5,
+        "dew_point_c": 21.2,
+        "dew_spread_c": 2.3,
         "dew_risk": "High",
-        "humidity_pct": 85,
-        "wind_kmh": 11.3
+        "humidity_pct": 87,
+        "wind_kmh": 7.7,
+        "peak_rain_prob_pct": 36,
+        "mean_rain_prob_pct": 29
       },
       "weather_lunar": {
-        "effective_cloud_pct": 48,
-        "dew_spread_c": 5.8,
-        "wind_kmh": 14.3
+        "effective_cloud_pct": 90,
+        "dew_spread_c": 4.1,
+        "wind_kmh": 9.2,
+        "peak_rain_prob_pct": 37
       },
       "targets": [
         {
@@ -923,6 +1727,7 @@
           "best_window": "22:31 \u2013 01:31",
           "best_window_start_iso": "2026-12-16T22:31:51.004671+10:00",
           "best_window_end_iso": "2026-12-17T01:31:51.004671+10:00",
+          "window_cloud_pct": 97,
           "moon_separation_deg": 97,
           "dark_hours_above_min": 7.1
         },
@@ -943,6 +1748,7 @@
           "best_window": "22:41 \u2013 01:41",
           "best_window_start_iso": "2026-12-16T22:41:51.004671+10:00",
           "best_window_end_iso": "2026-12-17T01:41:51.004671+10:00",
+          "window_cloud_pct": 97,
           "moon_separation_deg": 99,
           "dark_hours_above_min": 7.1
         },
@@ -963,23 +1769,12 @@
           "best_window": "20:11 \u2013 23:11",
           "best_window_start_iso": "2026-12-16T20:11:51.004671+10:00",
           "best_window_end_iso": "2026-12-16T23:11:51.004671+10:00",
+          "window_cloud_pct": 98,
           "moon_separation_deg": 34,
           "dark_hours_above_min": 3.3
         }
       ],
-      "lunar_target": {
-        "name": "The Moon (First Quarter)",
-        "moonrise": "10:40",
-        "moonset": "23:21",
-        "peak_alt_deg": 57.6,
-        "peak_time": "18:39",
-        "best_window": "18:39 \u2013 20:59",
-        "terminator_highlights": [
-          "Montes Apenninus & Rima Hadley",
-          "Ptolemaeus, Alphonsus & Arzachel"
-        ],
-        "starting_point": "Starting point: Video / Lucky Imaging mode (4K 30fps, 1000\u20132000 frames) \u00b7 Shutter 1/500s\u20131/1000s \u00b7 Gain 0\u201310 \u00b7 Astro (VIS)"
-      }
+      "lunar_target": null
     }
   ]
 }

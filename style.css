@@ -542,6 +542,18 @@ body.red-night-vision .mode-pill-away {
   color: #fca5a5;
 }
 
+.badge-rain {
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  color: #bae6fd;
+}
+
+.badge-disagreement {
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  color: #fde68a;
+}
+
 /* Side-by-side scores */
 .scores-pair {
   display: grid;
@@ -697,6 +709,133 @@ body.red-night-vision .mode-pill-away {
   height: 100%;
   border-radius: 999px;
   background: currentColor;
+}
+
+.subscore-gate-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin-top: 3px;
+  padding-top: 5px;
+  border-top: 1px dashed rgba(248, 113, 113, 0.35);
+  font-size: 0.72rem;
+}
+
+.subscore-gate-label {
+  color: #fca5a5;
+}
+
+.subscore-gate-val {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--skip-fg);
+}
+
+/* Hourly sky obstruction strip */
+.hourly-strip-wrap {
+  background: var(--surface-inner);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.hourly-strip-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.hourly-strip-header .metric-label {
+  margin-bottom: 0;
+}
+
+.hourly-legend-hint {
+  font-size: 0.68rem;
+  color: var(--muted);
+}
+
+.hourly-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(36px, 1fr));
+  gap: 4px;
+  overflow-x: auto;
+}
+
+.hour-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 3px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.hour-cell.is-dark {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+}
+
+.hour-cell.hour-clear {
+  background: var(--excellent-bg);
+  border-color: var(--excellent-border);
+  color: var(--excellent-fg);
+}
+
+.hour-cell.hour-good {
+  background: var(--good-bg);
+  border-color: var(--good-border);
+  color: var(--good-fg);
+}
+
+.hour-cell.hour-marginal {
+  background: var(--marginal-bg);
+  border-color: var(--marginal-border);
+  color: var(--marginal-fg);
+}
+
+.hour-cell.hour-skip {
+  background: var(--skip-bg);
+  border-color: var(--skip-border);
+  color: var(--skip-fg);
+}
+
+.hour-time {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.hour-cloud {
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+.hour-rain {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  color: #bae6fd;
+  margin-top: 1px;
+}
+
+body.red-night-vision .badge-rain,
+body.red-night-vision .badge-disagreement,
+body.red-night-vision .hour-cell,
+body.red-night-vision .subscore-gate-label,
+body.red-night-vision .subscore-gate-val,
+body.red-night-vision .hour-rain {
+  color: var(--text);
+  border-color: var(--border);
+  background: var(--surface-elevated);
 }
 
 /* Metrics grid */
