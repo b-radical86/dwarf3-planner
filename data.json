@@ -1,0 +1,985 @@
+{
+  "location": {
+    "name": "Brisbane, Australia",
+    "latitude": -27.4698,
+    "longitude": 153.0251,
+    "elevation_m": 25,
+    "timezone": "Australia/Brisbane",
+    "timezone_label": "AEST (UTC+10)"
+  },
+  "hardware": {
+    "telescope": "DWARFLAB DWARF 3",
+    "aperture_mm": 35,
+    "focal_length_mm": 150,
+    "focal_ratio": "f/4.3",
+    "sensor": "Sony IMX678",
+    "fov_deg": "2.93\u00b0 \u00d7 1.65\u00b0",
+    "fov_arcmin": "175.8' \u00d7 99.0'",
+    "mosaic_threshold_pct": 85
+  },
+  "min_altitude_deg": 30,
+  "generated_at_iso": "2026-12-10T10:50:11.299727+10:00",
+  "generated_at_display": "Thu 10 Dec 2026, 10:50 AEST",
+  "nights": [
+    {
+      "date": "2026-12-10",
+      "day_of_week": "Thursday",
+      "short_label": "Tonight",
+      "display_date": "Thu, 10 Dec 2026",
+      "is_tonight": true,
+      "deep_sky": {
+        "score": 86,
+        "subscores": {
+          "cloud": 35,
+          "moon": 25,
+          "darkness": 15,
+          "dew": 1,
+          "wind": 10
+        }
+      },
+      "lunar": {
+        "score": 27,
+        "subscores": {
+          "phase_relief": 1,
+          "altitude_duration": 2,
+          "cloud": 17,
+          "steadiness": 7
+        }
+      },
+      "pivot_to_moon": false,
+      "defogger_alert": true,
+      "defogger_message": "Enable DWARF 3 Lens Defogger",
+      "twilight": {
+        "sunset": "18:35",
+        "sunrise": "04:45 (+1d)",
+        "nautical_start": "19:33",
+        "nautical_end": "03:47 (+1d)",
+        "astro_start": "20:07",
+        "astro_end": "03:14 (+1d)",
+        "astro_start_iso": "2026-12-10T20:07:29.323464+10:00",
+        "astro_end_iso": "2026-12-11T03:14:01.837404+10:00",
+        "dark_hours": 7.1
+      },
+      "moon": {
+        "moonrise": "05:13",
+        "moonset": "19:47",
+        "moonrise_iso": "2026-12-10T05:13:26.974170+10:00",
+        "moonset_iso": "2026-12-10T19:47:56.152059+10:00",
+        "illumination_pct": 2.2,
+        "apparent_diameter_arcmin": 29.2,
+        "phase_name": "New Moon",
+        "age_days": 1.5,
+        "dark_up_hours": 0.0,
+        "evening_peak_alt_deg": 13.0
+      },
+      "weather_dark": {
+        "effective_cloud_pct": 10,
+        "cloud_low_pct": 0,
+        "cloud_mid_pct": 2,
+        "cloud_high_pct": 43,
+        "temp_c": 23.5,
+        "dew_point_c": 21.6,
+        "dew_spread_c": 1.9,
+        "dew_risk": "High",
+        "humidity_pct": 89,
+        "wind_kmh": 5.8
+      },
+      "weather_lunar": {
+        "effective_cloud_pct": 10,
+        "dew_spread_c": 2.8,
+        "wind_kmh": 7.2
+      },
+      "targets": [
+        {
+          "name": "Sculptor Galaxy",
+          "catalog_id": "NGC 253",
+          "category": "Broadband/Galaxy",
+          "size_arcmin": "27'x7'",
+          "magnitude": 7.2,
+          "recommended_filter": "Astro (VIS)",
+          "starting_point": "Starting point: 30s subs \u00b7 Gain 70 \u00b7 90\u2013120 min total",
+          "mosaic_recommended": false,
+          "mosaic_label": null,
+          "rise_above_min": "14:51",
+          "set_below_min": "23:51",
+          "peak_alt_deg": 79.2,
+          "peak_time": "20:07",
+          "best_window": "20:07 \u2013 23:07",
+          "best_window_start_iso": "2026-12-10T20:07:29.323464+10:00",
+          "best_window_end_iso": "2026-12-10T23:07:29.323464+10:00",
+          "moon_separation_deg": 86,
+          "dark_hours_above_min": 3.8
+        },
+        {
+          "name": "Orion Nebula",
+          "catalog_id": "M42",
+          "category": "Emission",
+          "size_arcmin": "85'x60'",
+          "magnitude": 4.0,
+          "recommended_filter": "Duo-Band",
+          "starting_point": "Starting point: 15s subs \u00b7 Gain 60 \u00b7 45\u201360 min total",
+          "mosaic_recommended": false,
+          "mosaic_label": null,
+          "rise_above_min": "20:13",
+          "set_below_min": "04:03 (+1d)",
+          "peak_alt_deg": 68.0,
+          "peak_time": "00:07 (+1d)",
+          "best_window": "22:37 \u2013 01:37",
+          "best_window_start_iso": "2026-12-10T22:37:29.323464+10:00",
+          "best_window_end_iso": "2026-12-11T01:37:29.323464+10:00",
+          "moon_separation_deg": 146,
+          "dark_hours_above_min": 7.1
+        },
+        {
+          "name": "Flame & Horsehead Region",
+          "catalog_id": "NGC 2024",
+          "category": "Emission",
+          "size_arcmin": "60'x45'",
+          "magnitude": 7.2,
+          "recommended_filter": "Duo-Band",
+          "starting_point": "Starting point: 60s subs \u00b7 Gain 80 \u00b7 90\u2013120 min total",
+          "mosaic_recommended": false,
+          "mosaic_label": null,
+          "rise_above_min": "20:27",
+          "set_below_min": "04:01 (+1d)",
+          "peak_alt_deg": 64.4,
+          "peak_time": "00:12 (+1d)",
+          "best_window": "22:47 \u2013 01:47",
+          "best_window_start_iso": "2026-12-10T22:47:29.323464+10:00",
+          "best_window_end_iso": "2026-12-11T01:47:29.323464+10:00",
+          "moon_separation_deg": 150,
+          "dark_hours_above_min": 6.8
+        }
+      ],
+      "lunar_target": null
+    },
+    {
+      "date": "2026-12-11",
+      "day_of_week": "Friday",
+      "short_label": "Fri 11 Dec",
+      "display_date": "Fri, 11 Dec 2026",
+      "is_tonight": false,
+      "deep_sky": {
+        "score": 85,
+        "subscores": {
+          "cloud": 35,
+          "moon": 25,
+          "darkness": 15,
+          "dew": 0,
+          "wind": 10
+        }
+      },
+      "lunar": {
+        "score": 32,
+        "subscores": {
+          "phase_relief": 3,
+          "altitude_duration": 4,
+          "cloud": 20,
+          "steadiness": 5
+        }
+      },
+      "pivot_to_moon": false,
+      "defogger_alert": true,
+      "defogger_message": "Enable DWARF 3 Lens Defogger",
+      "twilight": {
+        "sunset": "18:36",
+        "sunrise": "04:45 (+1d)",
+        "nautical_start": "19:34",
+        "nautical_end": "03:47 (+1d)",
+        "astro_start": "20:08",
+        "astro_end": "03:14 (+1d)",
+        "astro_start_iso": "2026-12-11T20:08:16.465109+10:00",
+        "astro_end_iso": "2026-12-12T03:14:10.345986+10:00",
+        "dark_hours": 7.1
+      },
+      "moon": {
+        "moonrise": "06:06",
+        "moonset": "20:33",
+        "moonrise_iso": "2026-12-11T06:06:56.367522+10:00",
+        "moonset_iso": "2026-12-11T20:33:25.753862+10:00",
+        "illumination_pct": 5.7,
+        "apparent_diameter_arcmin": 29.2,
+        "phase_name": "Waxing Crescent",
+        "age_days": 2.5,
+        "dark_up_hours": 0.4,
+        "evening_peak_alt_deg": 22.3
+      },
+      "weather_dark": {
+        "effective_cloud_pct": 11,
+        "cloud_low_pct": 24,
+        "cloud_mid_pct": 0,
+        "cloud_high_pct": 1,
+        "temp_c": 24.0,
+        "dew_point_c": 23.0,
+        "dew_spread_c": 1.0,
+        "dew_risk": "High",
+        "humidity_pct": 94,
+        "wind_kmh": 4.7
+      },
+      "weather_lunar": {
+        "effective_cloud_pct": 1,
+        "dew_spread_c": 1.7,
+        "wind_kmh": 6.3
+      },
+      "targets": [
+        {
+          "name": "Sculptor Galaxy",
+          "catalog_id": "NGC 253",
+          "category": "Broadband/Galaxy",
+          "size_arcmin": "27'x7'",
+          "magnitude": 7.2,
+          "recommended_filter": "Astro (VIS)",
+          "starting_point": "Starting point: 30s subs \u00b7 Gain 70 \u00b7 90\u2013120 min total",
+          "mosaic_recommended": false,
+          "mosaic_label": null,
+          "rise_above_min": "14:47",
+          "set_below_min": "23:47",
+          "peak_alt_deg": 78.1,
+          "peak_time": "20:08",
+          "best_window": "20:08 \u2013 23:08",
+          "best_window_start_iso": "2026-12-11T20:08:16.465109+10:00",
+          "best_window_end_iso": "2026-12-11T23:08:16.465109+10:00",
+          "moon_separation_deg": 76,
+          "dark_hours_above_min": 3.7
+        },
+        {
+          "name": "Orion Nebula",
+          "catalog_id": "M42",
+          "category": "Emission",
+          "size_arcmin": "85'x60'",
+          "magnitude": 4.0,
+          "recommended_filter": "Duo-Band",
+          "starting_point": "Starting point: 15s subs \u00b7 Gain 60 \u00b7 45\u201360 min total",
+          "mosaic_recommended": false,
+          "mosaic_label": null,
+          "rise_above_min": "20:09",
+          "set_below_min": "03:59 (+1d)",
+          "peak_alt_deg": 68.0,
+          "peak_time": "00:03 (+1d)",
+          "best_window": "22:38 \u2013 01:38",
+          "best_window_start_iso": "2026-12-11T22:38:16.465109+10:00",
+          "best_window_end_iso": "2026-12-12T01:38:16.465109+10:00",
+          "moon_separation_deg": 142,
+          "dark_hours_above_min": 7.1
+        },
+        {
+          "name": "Flame & Horsehead Region",
+          "catalog_id": "NGC 2024",
+          "category": "Emission",
+          "size_arcmin": "60'x45'",
+          "magnitude": 7.2,
+          "recommended_filter": "Duo-Band",
+          "starting_point": "Starting point: 60s subs \u00b7 Gain 80 \u00b7 90\u2013120 min total",
+          "mosaic_recommended": false,
+          "mosaic_label": null,
+          "rise_above_min": "20:24",
+          "set_below_min": "03:57 (+1d)",
+          "peak_alt_deg": 64.4,
+          "peak_time": "00:08 (+1d)",
+          "best_window": "22:43 \u2013 01:43",
+          "best_window_start_iso": "2026-12-11T22:43:16.465109+10:00",
+          "best_window_end_iso": "2026-12-12T01:43:16.465109+10:00",
+          "moon_separation_deg": 145,
+          "dark_hours_above_min": 6.9
+        }
+      ],
+      "lunar_target": null
+    },
+    {
+      "date": "2026-12-12",
+      "day_of_week": "Saturday",
+      "short_label": "Sat 12 Dec",
+      "display_date": "Sat, 12 Dec 2026",
+      "is_tonight": false,
+      "deep_sky": {
+        "score": 84,
+        "subscores": {
+          "cloud": 35,
+          "moon": 24,
+          "darkness": 15,
+          "dew": 0,
+          "wind": 10
+        }
+      },
+      "lunar": {
+        "score": 38,
+        "subscores": {
+          "phase_relief": 6,
+          "altitude_duration": 5,
+          "cloud": 20,
+          "steadiness": 7
+        }
+      },
+      "pivot_to_moon": false,
+      "defogger_alert": true,
+      "defogger_message": "Enable DWARF 3 Lens Defogger",
+      "twilight": {
+        "sunset": "18:37",
+        "sunrise": "04:46 (+1d)",
+        "nautical_start": "19:35",
+        "nautical_end": "03:48 (+1d)",
+        "astro_start": "20:09",
+        "astro_end": "03:14 (+1d)",
+        "astro_start_iso": "2026-12-12T20:09:02.271741+10:00",
+        "astro_end_iso": "2026-12-13T03:14:20.929904+10:00",
+        "dark_hours": 7.1
+      },
+      "moon": {
+        "moonrise": "07:02",
+        "moonset": "21:13",
+        "moonrise_iso": "2026-12-12T07:02:11.759415+10:00",
+        "moonset_iso": "2026-12-12T21:13:52.414253+10:00",
+        "illumination_pct": 10.8,
+        "apparent_diameter_arcmin": 29.3,
+        "phase_name": "Waxing Crescent",
+        "age_days": 3.5,
+        "dark_up_hours": 1.1,
+        "evening_peak_alt_deg": 31.3
+      },
+      "weather_dark": {
+        "effective_cloud_pct": 10,
+        "cloud_low_pct": 8,
+        "cloud_mid_pct": 0,
+        "cloud_high_pct": 27,
+        "temp_c": 23.7,
+        "dew_point_c": 22.4,
+        "dew_spread_c": 1.3,
+        "dew_risk": "High",
+        "humidity_pct": 93,
+        "wind_kmh": 10.2
+      },
+      "weather_lunar": {
+        "effective_cloud_pct": 1,
+        "dew_spread_c": 3.5,
+        "wind_kmh": 13.8
+      },
+      "targets": [
+        {
+          "name": "Orion Nebula",
+          "catalog_id": "M42",
+          "category": "Emission",
+          "size_arcmin": "85'x60'",
+          "magnitude": 4.0,
+          "recommended_filter": "Duo-Band",
+          "starting_point": "Starting point: 15s subs \u00b7 Gain 60 \u00b7 45\u201360 min total",
+          "mosaic_recommended": false,
+          "mosaic_label": null,
+          "rise_above_min": "20:05",
+          "set_below_min": "03:55 (+1d)",
+          "peak_alt_deg": 68.0,
+          "peak_time": "23:59",
+          "best_window": "22:34 \u2013 01:34",
+          "best_window_start_iso": "2026-12-12T22:34:02.271741+10:00",
+          "best_window_end_iso": "2026-12-13T01:34:02.271741+10:00",
+          "moon_separation_deg": 135,
+          "dark_hours_above_min": 7.2
+        },
+        {
+          "name": "Sculptor Galaxy",
+          "catalog_id": "NGC 253",
+          "category": "Broadband/Galaxy",
+          "size_arcmin": "27'x7'",
+          "magnitude": 7.2,
+          "recommended_filter": "Astro (VIS)",
+          "starting_point": "Starting point: 30s subs \u00b7 Gain 70 \u00b7 90\u2013120 min total",
+          "mosaic_recommended": false,
+          "mosaic_label": null,
+          "rise_above_min": "14:43",
+          "set_below_min": "23:43",
+          "peak_alt_deg": 77.1,
+          "peak_time": "20:09",
+          "best_window": "20:09 \u2013 23:09",
+          "best_window_start_iso": "2026-12-12T20:09:02.271741+10:00",
+          "best_window_end_iso": "2026-12-12T23:09:02.271741+10:00",
+          "moon_separation_deg": 66,
+          "dark_hours_above_min": 3.6
+        },
+        {
+          "name": "Flame & Horsehead Region",
+          "catalog_id": "NGC 2024",
+          "category": "Emission",
+          "size_arcmin": "60'x45'",
+          "magnitude": 7.2,
+          "recommended_filter": "Duo-Band",
+          "starting_point": "Starting point: 60s subs \u00b7 Gain 80 \u00b7 90\u2013120 min total",
+          "mosaic_recommended": false,
+          "mosaic_label": null,
+          "rise_above_min": "20:20",
+          "set_below_min": "03:53 (+1d)",
+          "peak_alt_deg": 64.4,
+          "peak_time": "00:04 (+1d)",
+          "best_window": "22:39 \u2013 01:39",
+          "best_window_start_iso": "2026-12-12T22:39:02.271741+10:00",
+          "best_window_end_iso": "2026-12-13T01:39:02.271741+10:00",
+          "moon_separation_deg": 138,
+          "dark_hours_above_min": 6.9
+        }
+      ],
+      "lunar_target": null
+    },
+    {
+      "date": "2026-12-13",
+      "day_of_week": "Sunday",
+      "short_label": "Sun 13 Dec",
+      "display_date": "Sun, 13 Dec 2026",
+      "is_tonight": false,
+      "deep_sky": {
+        "score": 79,
+        "subscores": {
+          "cloud": 31,
+          "moon": 23,
+          "darkness": 15,
+          "dew": 0,
+          "wind": 10
+        }
+      },
+      "lunar": {
+        "score": 40,
+        "subscores": {
+          "phase_relief": 10,
+          "altitude_duration": 10,
+          "cloud": 14,
+          "steadiness": 6
+        }
+      },
+      "pivot_to_moon": false,
+      "defogger_alert": true,
+      "defogger_message": "Enable DWARF 3 Lens Defogger",
+      "twilight": {
+        "sunset": "18:37",
+        "sunrise": "04:46 (+1d)",
+        "nautical_start": "19:35",
+        "nautical_end": "03:48 (+1d)",
+        "astro_start": "20:09",
+        "astro_end": "03:14 (+1d)",
+        "astro_start_iso": "2026-12-13T20:09:46.684807+10:00",
+        "astro_end_iso": "2026-12-14T03:14:33.579140+10:00",
+        "dark_hours": 7.1
+      },
+      "moon": {
+        "moonrise": "07:57",
+        "moonset": "21:49",
+        "moonrise_iso": "2026-12-13T07:57:45.760187+10:00",
+        "moonset_iso": "2026-12-13T21:49:50.658154+10:00",
+        "illumination_pct": 17.3,
+        "apparent_diameter_arcmin": 29.4,
+        "phase_name": "Waxing Crescent",
+        "age_days": 4.5,
+        "dark_up_hours": 1.7,
+        "evening_peak_alt_deg": 39.8
+      },
+      "weather_dark": {
+        "effective_cloud_pct": 18,
+        "cloud_low_pct": 18,
+        "cloud_mid_pct": 0,
+        "cloud_high_pct": 44,
+        "temp_c": 23.3,
+        "dew_point_c": 21.7,
+        "dew_spread_c": 1.6,
+        "dew_risk": "High",
+        "humidity_pct": 91,
+        "wind_kmh": 8.3
+      },
+      "weather_lunar": {
+        "effective_cloud_pct": 23,
+        "dew_spread_c": 3.2,
+        "wind_kmh": 15.3
+      },
+      "targets": [
+        {
+          "name": "Orion Nebula",
+          "catalog_id": "M42",
+          "category": "Emission",
+          "size_arcmin": "85'x60'",
+          "magnitude": 4.0,
+          "recommended_filter": "Duo-Band",
+          "starting_point": "Starting point: 15s subs \u00b7 Gain 60 \u00b7 45\u201360 min total",
+          "mosaic_recommended": false,
+          "mosaic_label": null,
+          "rise_above_min": "20:01",
+          "set_below_min": "03:51 (+1d)",
+          "peak_alt_deg": 68.0,
+          "peak_time": "23:54",
+          "best_window": "22:29 \u2013 01:29",
+          "best_window_start_iso": "2026-12-13T22:29:46.684807+10:00",
+          "best_window_end_iso": "2026-12-14T01:29:46.684807+10:00",
+          "moon_separation_deg": 127,
+          "dark_hours_above_min": 7.1
+        },
+        {
+          "name": "Sculptor Galaxy",
+          "catalog_id": "NGC 253",
+          "category": "Broadband/Galaxy",
+          "size_arcmin": "27'x7'",
+          "magnitude": 7.2,
+          "recommended_filter": "Astro (VIS)",
+          "starting_point": "Starting point: 30s subs \u00b7 Gain 70 \u00b7 90\u2013120 min total",
+          "mosaic_recommended": false,
+          "mosaic_label": null,
+          "rise_above_min": "14:39",
+          "set_below_min": "23:39",
+          "peak_alt_deg": 76.1,
+          "peak_time": "20:09",
+          "best_window": "20:09 \u2013 23:09",
+          "best_window_start_iso": "2026-12-13T20:09:46.684807+10:00",
+          "best_window_end_iso": "2026-12-13T23:09:46.684807+10:00",
+          "moon_separation_deg": 56,
+          "dark_hours_above_min": 3.5
+        },
+        {
+          "name": "Flame & Horsehead Region",
+          "catalog_id": "NGC 2024",
+          "category": "Emission",
+          "size_arcmin": "60'x45'",
+          "magnitude": 7.2,
+          "recommended_filter": "Duo-Band",
+          "starting_point": "Starting point: 60s subs \u00b7 Gain 80 \u00b7 90\u2013120 min total",
+          "mosaic_recommended": false,
+          "mosaic_label": null,
+          "rise_above_min": "20:16",
+          "set_below_min": "03:49 (+1d)",
+          "peak_alt_deg": 64.4,
+          "peak_time": "23:59",
+          "best_window": "22:34 \u2013 01:34",
+          "best_window_start_iso": "2026-12-13T22:34:46.684807+10:00",
+          "best_window_end_iso": "2026-12-14T01:34:46.684807+10:00",
+          "moon_separation_deg": 130,
+          "dark_hours_above_min": 6.9
+        }
+      ],
+      "lunar_target": null
+    },
+    {
+      "date": "2026-12-14",
+      "day_of_week": "Monday",
+      "short_label": "Mon 14 Dec",
+      "display_date": "Mon, 14 Dec 2026",
+      "is_tonight": false,
+      "deep_sky": {
+        "score": 85,
+        "subscores": {
+          "cloud": 36,
+          "moon": 22,
+          "darkness": 15,
+          "dew": 2,
+          "wind": 10
+        }
+      },
+      "lunar": {
+        "score": 56,
+        "subscores": {
+          "phase_relief": 16,
+          "altitude_duration": 14,
+          "cloud": 19,
+          "steadiness": 7
+        }
+      },
+      "pivot_to_moon": false,
+      "defogger_alert": true,
+      "defogger_message": "Enable DWARF 3 Lens Defogger",
+      "twilight": {
+        "sunset": "18:38",
+        "sunrise": "04:46 (+1d)",
+        "nautical_start": "19:36",
+        "nautical_end": "03:48 (+1d)",
+        "astro_start": "20:10",
+        "astro_end": "03:14 (+1d)",
+        "astro_start_iso": "2026-12-14T20:10:29.647479+10:00",
+        "astro_end_iso": "2026-12-15T03:14:48.281081+10:00",
+        "dark_hours": 7.1
+      },
+      "moon": {
+        "moonrise": "08:52",
+        "moonset": "22:22",
+        "moonrise_iso": "2026-12-14T08:52:44.978732+10:00",
+        "moonset_iso": "2026-12-14T22:22:19.899097+10:00",
+        "illumination_pct": 25.1,
+        "apparent_diameter_arcmin": 29.6,
+        "phase_name": "Waxing Crescent",
+        "age_days": 5.5,
+        "dark_up_hours": 2.2,
+        "evening_peak_alt_deg": 47.5
+      },
+      "weather_dark": {
+        "effective_cloud_pct": 7,
+        "cloud_low_pct": 10,
+        "cloud_mid_pct": 0,
+        "cloud_high_pct": 11,
+        "temp_c": 23.8,
+        "dew_point_c": 21.6,
+        "dew_spread_c": 2.3,
+        "dew_risk": "High",
+        "humidity_pct": 87,
+        "wind_kmh": 10.6
+      },
+      "weather_lunar": {
+        "effective_cloud_pct": 6,
+        "dew_spread_c": 3.6,
+        "wind_kmh": 13.9
+      },
+      "targets": [
+        {
+          "name": "Orion Nebula",
+          "catalog_id": "M42",
+          "category": "Emission",
+          "size_arcmin": "85'x60'",
+          "magnitude": 4.0,
+          "recommended_filter": "Duo-Band",
+          "starting_point": "Starting point: 15s subs \u00b7 Gain 60 \u00b7 45\u201360 min total",
+          "mosaic_recommended": false,
+          "mosaic_label": null,
+          "rise_above_min": "19:57",
+          "set_below_min": "03:47 (+1d)",
+          "peak_alt_deg": 68.0,
+          "peak_time": "23:50",
+          "best_window": "22:25 \u2013 01:25",
+          "best_window_start_iso": "2026-12-14T22:25:29.647479+10:00",
+          "best_window_end_iso": "2026-12-15T01:25:29.647479+10:00",
+          "moon_separation_deg": 117,
+          "dark_hours_above_min": 7.1
+        },
+        {
+          "name": "Flame & Horsehead Region",
+          "catalog_id": "NGC 2024",
+          "category": "Emission",
+          "size_arcmin": "60'x45'",
+          "magnitude": 7.2,
+          "recommended_filter": "Duo-Band",
+          "starting_point": "Starting point: 60s subs \u00b7 Gain 80 \u00b7 90\u2013120 min total",
+          "mosaic_recommended": false,
+          "mosaic_label": null,
+          "rise_above_min": "20:12",
+          "set_below_min": "03:45 (+1d)",
+          "peak_alt_deg": 64.4,
+          "peak_time": "00:00 (+1d)",
+          "best_window": "22:30 \u2013 01:30",
+          "best_window_start_iso": "2026-12-14T22:30:29.647479+10:00",
+          "best_window_end_iso": "2026-12-15T01:30:29.647479+10:00",
+          "moon_separation_deg": 120,
+          "dark_hours_above_min": 7.0
+        },
+        {
+          "name": "Sculptor Galaxy",
+          "catalog_id": "NGC 253",
+          "category": "Broadband/Galaxy",
+          "size_arcmin": "27'x7'",
+          "magnitude": 7.2,
+          "recommended_filter": "Astro (VIS)",
+          "starting_point": "Starting point: 30s subs \u00b7 Gain 70 \u00b7 90\u2013120 min total",
+          "mosaic_recommended": false,
+          "mosaic_label": null,
+          "rise_above_min": "14:35",
+          "set_below_min": "23:36",
+          "peak_alt_deg": 75.0,
+          "peak_time": "20:10",
+          "best_window": "20:10 \u2013 23:10",
+          "best_window_start_iso": "2026-12-14T20:10:29.647479+10:00",
+          "best_window_end_iso": "2026-12-14T23:10:29.647479+10:00",
+          "moon_separation_deg": 47,
+          "dark_hours_above_min": 3.4
+        }
+      ],
+      "lunar_target": {
+        "name": "The Moon (Waxing Crescent)",
+        "moonrise": "08:52",
+        "moonset": "22:22",
+        "peak_alt_deg": 47.5,
+        "peak_time": "18:38",
+        "best_window": "18:38 \u2013 20:03",
+        "terminator_highlights": [
+          "Theophilus, Cyrillus & Catharina",
+          "Posidonius & Atlas"
+        ],
+        "starting_point": "Starting point: Video / Lucky Imaging mode (4K 30fps, 1000\u20132000 frames) \u00b7 Shutter 1/500s\u20131/1000s \u00b7 Gain 0\u201310 \u00b7 Astro (VIS)"
+      }
+    },
+    {
+      "date": "2026-12-15",
+      "day_of_week": "Tuesday",
+      "short_label": "Tue 15 Dec",
+      "display_date": "Tue, 15 Dec 2026",
+      "is_tonight": false,
+      "deep_sky": {
+        "score": 86,
+        "subscores": {
+          "cloud": 37,
+          "moon": 20,
+          "darkness": 15,
+          "dew": 4,
+          "wind": 10
+        }
+      },
+      "lunar": {
+        "score": 62,
+        "subscores": {
+          "phase_relief": 22,
+          "altitude_duration": 17,
+          "cloud": 15,
+          "steadiness": 8
+        }
+      },
+      "pivot_to_moon": false,
+      "defogger_alert": true,
+      "defogger_message": "Enable DWARF 3 Lens Defogger",
+      "twilight": {
+        "sunset": "18:39",
+        "sunrise": "04:47 (+1d)",
+        "nautical_start": "19:37",
+        "nautical_end": "03:48 (+1d)",
+        "astro_start": "20:11",
+        "astro_end": "03:15 (+1d)",
+        "astro_start_iso": "2026-12-15T20:11:11.104926+10:00",
+        "astro_end_iso": "2026-12-16T03:15:05.020548+10:00",
+        "dark_hours": 7.1
+      },
+      "moon": {
+        "moonrise": "09:46",
+        "moonset": "22:52",
+        "moonrise_iso": "2026-12-15T09:46:58.637664+10:00",
+        "moonset_iso": "2026-12-15T22:52:30.269787+10:00",
+        "illumination_pct": 33.9,
+        "apparent_diameter_arcmin": 30.0,
+        "phase_name": "Waxing Crescent",
+        "age_days": 6.5,
+        "dark_up_hours": 2.7,
+        "evening_peak_alt_deg": 53.8
+      },
+      "weather_dark": {
+        "effective_cloud_pct": 5,
+        "cloud_low_pct": 1,
+        "cloud_mid_pct": 2,
+        "cloud_high_pct": 17,
+        "temp_c": 24.0,
+        "dew_point_c": 21.3,
+        "dew_spread_c": 2.8,
+        "dew_risk": "High",
+        "humidity_pct": 84,
+        "wind_kmh": 10.3
+      },
+      "weather_lunar": {
+        "effective_cloud_pct": 20,
+        "dew_spread_c": 4.2,
+        "wind_kmh": 15.1
+      },
+      "targets": [
+        {
+          "name": "Orion Nebula",
+          "catalog_id": "M42",
+          "category": "Emission",
+          "size_arcmin": "85'x60'",
+          "magnitude": 4.0,
+          "recommended_filter": "Duo-Band",
+          "starting_point": "Starting point: 15s subs \u00b7 Gain 60 \u00b7 45\u201360 min total",
+          "mosaic_recommended": false,
+          "mosaic_label": null,
+          "rise_above_min": "19:53",
+          "set_below_min": "03:43 (+1d)",
+          "peak_alt_deg": 68.0,
+          "peak_time": "23:46",
+          "best_window": "22:31 \u2013 01:31",
+          "best_window_start_iso": "2026-12-15T22:31:11.104926+10:00",
+          "best_window_end_iso": "2026-12-16T01:31:11.104926+10:00",
+          "moon_separation_deg": 108,
+          "dark_hours_above_min": 7.1
+        },
+        {
+          "name": "Flame & Horsehead Region",
+          "catalog_id": "NGC 2024",
+          "category": "Emission",
+          "size_arcmin": "60'x45'",
+          "magnitude": 7.2,
+          "recommended_filter": "Duo-Band",
+          "starting_point": "Starting point: 60s subs \u00b7 Gain 80 \u00b7 90\u2013120 min total",
+          "mosaic_recommended": false,
+          "mosaic_label": null,
+          "rise_above_min": "20:08",
+          "set_below_min": "03:42 (+1d)",
+          "peak_alt_deg": 64.4,
+          "peak_time": "23:56",
+          "best_window": "22:41 \u2013 01:41",
+          "best_window_start_iso": "2026-12-15T22:41:11.104926+10:00",
+          "best_window_end_iso": "2026-12-16T01:41:11.104926+10:00",
+          "moon_separation_deg": 110,
+          "dark_hours_above_min": 7.1
+        },
+        {
+          "name": "Sculptor Galaxy",
+          "catalog_id": "NGC 253",
+          "category": "Broadband/Galaxy",
+          "size_arcmin": "27'x7'",
+          "magnitude": 7.2,
+          "recommended_filter": "Astro (VIS)",
+          "starting_point": "Starting point: 30s subs \u00b7 Gain 70 \u00b7 90\u2013120 min total",
+          "mosaic_recommended": false,
+          "mosaic_label": null,
+          "rise_above_min": "14:31",
+          "set_below_min": "23:32",
+          "peak_alt_deg": 74.0,
+          "peak_time": "20:11",
+          "best_window": "20:11 \u2013 23:11",
+          "best_window_start_iso": "2026-12-15T20:11:11.104926+10:00",
+          "best_window_end_iso": "2026-12-15T23:11:11.104926+10:00",
+          "moon_separation_deg": 40,
+          "dark_hours_above_min": 3.3
+        }
+      ],
+      "lunar_target": {
+        "name": "The Moon (Waxing Crescent)",
+        "moonrise": "09:46",
+        "moonset": "22:52",
+        "peak_alt_deg": 53.8,
+        "peak_time": "18:39",
+        "best_window": "18:39 \u2013 20:34",
+        "terminator_highlights": [
+          "Montes Apenninus & Rima Hadley",
+          "Ptolemaeus, Alphonsus & Arzachel"
+        ],
+        "starting_point": "Starting point: Video / Lucky Imaging mode (4K 30fps, 1000\u20132000 frames) \u00b7 Shutter 1/500s\u20131/1000s \u00b7 Gain 0\u201310 \u00b7 Astro (VIS)"
+      }
+    },
+    {
+      "date": "2026-12-16",
+      "day_of_week": "Wednesday",
+      "short_label": "Wed 16 Dec",
+      "display_date": "Wed, 16 Dec 2026",
+      "is_tonight": false,
+      "deep_sky": {
+        "score": 65,
+        "subscores": {
+          "cloud": 19,
+          "moon": 18,
+          "darkness": 15,
+          "dew": 4,
+          "wind": 9
+        }
+      },
+      "lunar": {
+        "score": 64,
+        "subscores": {
+          "phase_relief": 27,
+          "altitude_duration": 20,
+          "cloud": 8,
+          "steadiness": 9
+        }
+      },
+      "pivot_to_moon": false,
+      "defogger_alert": true,
+      "defogger_message": "Enable DWARF 3 Lens Defogger",
+      "twilight": {
+        "sunset": "18:39",
+        "sunrise": "04:47 (+1d)",
+        "nautical_start": "19:37",
+        "nautical_end": "03:49 (+1d)",
+        "astro_start": "20:11",
+        "astro_end": "03:15 (+1d)",
+        "astro_start_iso": "2026-12-16T20:11:51.004671+10:00",
+        "astro_end_iso": "2026-12-17T03:15:23.779920+10:00",
+        "dark_hours": 7.1
+      },
+      "moon": {
+        "moonrise": "10:40",
+        "moonset": "23:21",
+        "moonrise_iso": "2026-12-16T10:40:53.018383+10:00",
+        "moonset_iso": "2026-12-16T23:21:35.446750+10:00",
+        "illumination_pct": 43.4,
+        "apparent_diameter_arcmin": 30.4,
+        "phase_name": "First Quarter",
+        "age_days": 7.5,
+        "dark_up_hours": 3.2,
+        "evening_peak_alt_deg": 57.6
+      },
+      "weather_dark": {
+        "effective_cloud_pct": 43,
+        "cloud_low_pct": 2,
+        "cloud_mid_pct": 73,
+        "cloud_high_pct": 80,
+        "temp_c": 24.2,
+        "dew_point_c": 21.5,
+        "dew_spread_c": 2.8,
+        "dew_risk": "High",
+        "humidity_pct": 85,
+        "wind_kmh": 11.3
+      },
+      "weather_lunar": {
+        "effective_cloud_pct": 48,
+        "dew_spread_c": 5.8,
+        "wind_kmh": 14.3
+      },
+      "targets": [
+        {
+          "name": "Orion Nebula",
+          "catalog_id": "M42",
+          "category": "Emission",
+          "size_arcmin": "85'x60'",
+          "magnitude": 4.0,
+          "recommended_filter": "Duo-Band",
+          "starting_point": "Starting point: 15s subs \u00b7 Gain 60 \u00b7 45\u201360 min total",
+          "mosaic_recommended": false,
+          "mosaic_label": null,
+          "rise_above_min": "19:49",
+          "set_below_min": "03:39 (+1d)",
+          "peak_alt_deg": 68.0,
+          "peak_time": "23:41",
+          "best_window": "22:31 \u2013 01:31",
+          "best_window_start_iso": "2026-12-16T22:31:51.004671+10:00",
+          "best_window_end_iso": "2026-12-17T01:31:51.004671+10:00",
+          "moon_separation_deg": 97,
+          "dark_hours_above_min": 7.1
+        },
+        {
+          "name": "Flame & Horsehead Region",
+          "catalog_id": "NGC 2024",
+          "category": "Emission",
+          "size_arcmin": "60'x45'",
+          "magnitude": 7.2,
+          "recommended_filter": "Duo-Band",
+          "starting_point": "Starting point: 60s subs \u00b7 Gain 80 \u00b7 90\u2013120 min total",
+          "mosaic_recommended": false,
+          "mosaic_label": null,
+          "rise_above_min": "20:04",
+          "set_below_min": "03:38 (+1d)",
+          "peak_alt_deg": 64.4,
+          "peak_time": "23:51",
+          "best_window": "22:41 \u2013 01:41",
+          "best_window_start_iso": "2026-12-16T22:41:51.004671+10:00",
+          "best_window_end_iso": "2026-12-17T01:41:51.004671+10:00",
+          "moon_separation_deg": 99,
+          "dark_hours_above_min": 7.1
+        },
+        {
+          "name": "Sculptor Galaxy",
+          "catalog_id": "NGC 253",
+          "category": "Broadband/Galaxy",
+          "size_arcmin": "27'x7'",
+          "magnitude": 7.2,
+          "recommended_filter": "Astro (VIS)",
+          "starting_point": "Starting point: 30s subs \u00b7 Gain 70 \u00b7 90\u2013120 min total",
+          "mosaic_recommended": false,
+          "mosaic_label": null,
+          "rise_above_min": "14:27",
+          "set_below_min": "23:28",
+          "peak_alt_deg": 73.0,
+          "peak_time": "20:11",
+          "best_window": "20:11 \u2013 23:11",
+          "best_window_start_iso": "2026-12-16T20:11:51.004671+10:00",
+          "best_window_end_iso": "2026-12-16T23:11:51.004671+10:00",
+          "moon_separation_deg": 34,
+          "dark_hours_above_min": 3.3
+        }
+      ],
+      "lunar_target": {
+        "name": "The Moon (First Quarter)",
+        "moonrise": "10:40",
+        "moonset": "23:21",
+        "peak_alt_deg": 57.6,
+        "peak_time": "18:39",
+        "best_window": "18:39 \u2013 20:59",
+        "terminator_highlights": [
+          "Montes Apenninus & Rima Hadley",
+          "Ptolemaeus, Alphonsus & Arzachel"
+        ],
+        "starting_point": "Starting point: Video / Lucky Imaging mode (4K 30fps, 1000\u20132000 frames) \u00b7 Shutter 1/500s\u20131/1000s \u00b7 Gain 0\u201310 \u00b7 Astro (VIS)"
+      }
+    }
+  ]
+}

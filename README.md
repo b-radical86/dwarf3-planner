@@ -1,0 +1,25 @@
+# DWARF 3 Session Planner
+
+Static 7-night astrophotography planner for a **DWARFLAB DWARF 3** smart telescope in **Brisbane, Australia** (`-27.4698°`, `153.0251°`, `40m`, `Australia/Brisbane` AEST). Zero backend, zero paid APIs, hosted on GitHub Pages.
+
+## Features
+- **7-Night Forecast Cards** (tonight + next 6 nights) with side-by-side **Deep-Sky Score (0–100)** and **Lunar Score (0–100)**.
+- **Transparent Sub-Score Breakdowns**:
+  - **Deep-Sky (100 pts)**: Cloud Cover weighted 2× low / 1.5× mid / 1× high (40), Moon Interference & Target Separation (25), Astronomical Darkness -18° (15), Dew Spread (10), Wind (10).
+  - **Lunar (100 pts)**: Phase Relief & Perigee Diameter Bonus (40), Evening Altitude & Duration above 30° before 01:00 AEST (30), Cloud Cover (20), Atmospheric Steadiness (10).
+- **Automated Alerts**: `"Pivot to Moon"` badge when Deep-Sky < 60 and Lunar ≥ 70; `"Enable DWARF 3 Lens Defogger"` when dew-point spread < 3°C.
+- **Curated Southern-Sky Catalog**: 18 targets ranked nightly by peak altitude above `MIN_ALTITUDE = 30°`, dark-hour window, and Moon separation, with **Duo-Band** vs **Astro (VIS)** filter recommendations, DWARF 3 starting points, and automatic mosaic flagging (`2.93° × 1.65°` / `175.8' × 99.0'` FOV, 85% threshold).
+- **Daily GitHub Actions Refresh**: `.github/workflows/update.yml` runs daily at `06:00 UTC` (16:00 AEST) + `workflow_dispatch`, refreshes `data.json`, and deploys to GitHub Pages.
+
+## Customizing Minimum Horizon Floor
+Edit `MIN_ALTITUDE` at the top of [generate.py](generate.py):
+```python
+MIN_ALTITUDE = 30  # Minimum target altitude in degrees
+```
+
+## Local Refresh
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python generate.py
+```

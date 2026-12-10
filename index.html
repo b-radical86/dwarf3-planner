@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#080a0f">
+  <meta name="description" content="7-night DWARF 3 astrophotography session planner for Brisbane, Australia (AEST).">
+  <title>DWARF 3 Session Planner · Brisbane, Australia</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0d14'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23e86246' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23f59e0b'/%3E%3Cpath d='M32 8v8M32 48v8M8 32h8M48 32h8' stroke='%23e86246' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="site-header">
+      <div class="header-top">
+        <div>
+          <p class="eyebrow">DWARFLAB DWARF 3 · 35mm f/4.3 · IMX678</p>
+          <h1>DWARF 3 Session Planner</h1>
+          <p class="location-line" id="location-meta">
+            Brisbane, Australia (-27.4698°, 153.0251° · 40m) · ≥30° Horizon Floor · AEST (UTC+10)
+          </p>
+        </div>
+        <button
+          type="button"
+          id="night-vision-toggle"
+          class="nv-toggle"
+          aria-pressed="false"
+          title="Switch UI to deep-red astronomy field mode"
+        >
+          <span class="nv-dot" aria-hidden="true"></span>
+          Red Field Mode
+        </button>
+      </div>
+
+      <div class="status-row">
+        <div class="updated-pill">
+          <span class="status-label">Last updated:</span>
+          <time id="last-updated">Loading…</time>
+        </div>
+        <div class="fov-pill" id="fov-meta">
+          FOV 2.93° × 1.65° (175.8' × 99.0')
+        </div>
+      </div>
+    </header>
+
+    <div id="error-banner" class="error-banner hidden" role="alert">
+      <strong>Unable to load forecast data (`data.json`).</strong>
+      <p id="error-detail">Please try reloading or run generate.py / GitHub Actions workflow.</p>
+    </div>
+
+    <nav aria-label="7-night quick navigation" class="week-strip" id="week-strip"></nav>
+
+    <main id="nights-grid" class="nights-grid" aria-live="polite">
+      <div class="loading-card">Loading 7-night Brisbane forecast…</div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="legend" aria-label="Score colour legend">
+        <span class="legend-item"><i class="swatch band-excellent"></i>80+ Excellent</span>
+        <span class="legend-item"><i class="swatch band-good"></i>60–79 Good</span>
+        <span class="legend-item"><i class="swatch band-marginal"></i>40–59 Marginal</span>
+        <span class="legend-item"><i class="swatch band-skip"></i>&lt;40 Skip</span>
+      </div>
+      <p class="footer-note">
+        Weather via Open-Meteo (8-day hourly model) · Ephemeris via PyEphem · All times Australia/Brisbane (AEST, UTC+10)
+      </p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
