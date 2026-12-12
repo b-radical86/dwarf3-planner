@@ -1,6 +1,6 @@
 # DWARF 3 Session Planner
 
-Static 7-night astrophotography planner for a **DWARFLAB DWARF 3** smart telescope in **Brisbane, Australia** (`-27.4698°`, `153.0251°`, `40m`, `Australia/Brisbane` AEST). Zero backend, zero paid APIs, hosted on GitHub Pages.
+Static 7-night astrophotography planner for a **DWARFLAB DWARF 3** smart telescope in **Brisbane, Australia** (`-27.4698°`, `153.0251°`, `25m`, `Australia/Brisbane` AEST). Zero backend, zero paid APIs, hosted on GitHub Pages. To keep exact home coordinates private, use **Away from Home** mode (GPS or pasted `lat, lon`) to store your exact observing spot locally in your browser's `localStorage`.
 
 ## Features
 - **7-Night Forecast Cards** (tonight + next 6 nights) with side-by-side **Deep-Sky Score (0–100)** and **Lunar Score (0–100)**, hourly sky-obstruction strip, and rain-risk / model-disagreement alerts.
