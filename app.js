@@ -629,8 +629,12 @@
     AWAY_RESULTS.classList.add("hidden");
     AWAY_RESULTS.innerHTML = "";
     if (homeData) {
-      renderForecastData(homeData);
-      return;
+      const siteTz = (homeData.location && homeData.location.timezone) || "Australia/Brisbane";
+      const firstDate = homeData.nights && homeData.nights[0] && homeData.nights[0].date;
+      if (firstDate && firstDate >= getTodayYmdInTz(siteTz)) {
+        renderForecastData(homeData);
+        return;
+      }
     }
     await fetchHomeForecast();
   }
@@ -679,6 +683,24 @@
     });
   }
 
+  function getTodayYmdInTz(tzName) {
+    try {
+      return new Intl.DateTimeFormat("en-CA", {
+        timeZone: tzName || "Australia/Brisbane",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      }).format(new Date());
+    } catch (_err) {
+      return new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Australia/Brisbane",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      }).format(new Date());
+    }
+  }
+
   async function fetchHomeForecast() {
     let resp = await fetch(`./data.json?t=${Date.now()}`, { cache: "no-store" });
     if (!resp.ok) {
@@ -693,6 +715,36 @@
     }
     homeData = data;
     renderForecastData(data);
+
+    const siteTz = (data.location && data.location.timezone) || "Australia/Brisbane";
+    const todayYmd = getTodayYmdInTz(siteTz);
+    const firstNightDate = data.nights[0] && data.nights[0].date;
+    if (
+      firstNightDate &&
+      firstNightDate < todayYmd &&
+      window.Dwarf3Away &&
+      data.location &&
+      !activeAwayConfig &&
+      !loadSavedAwayConfig()
+    ) {
+      try {
+        const liveHome = await window.Dwarf3Away.buildAwayForecast({
+          name: data.location.name,
+          latitude: data.location.latitude,
+          longitude: data.location.longitude,
+          elevation_m: data.location.elevation_m,
+          min_altitude_deg: data.min_altitude_deg ?? 30,
+        });
+        liveHome.is_away = false;
+        homeData = liveHome;
+        if (!activeAwayConfig) {
+          renderForecastData(liveHome);
+        }
+        return liveHome;
+      } catch (_err) {
+        // Offline or Open-Meteo unreachable: keep cached data.json rendered above
+      }
+    }
     return data;
   }
 
