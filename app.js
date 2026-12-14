@@ -325,9 +325,9 @@
       ? `<span class="metric-sub">${escapeHtml(night.model_breakdown_text)}${rainSuffix}</span>`
       : "";
 
-    const targetGroupsHtml = renderTargetGroups(night, minAlt);
-    const transientsHtml = renderTransients(night.transients);
-    const lunarTargetHtml = renderLunarTarget(night.lunar_target, night.moon);
+    const targetGroupsHtml = night.is_tonight ? renderTargetGroups(night, minAlt) : "";
+    const transientsHtml = night.is_tonight ? renderTransients(night.transients) : "";
+    const lunarTargetHtml = night.is_tonight ? renderLunarTarget(night.lunar_target, night.moon) : "";
 
     return `
       <section class="night-card ${night.is_tonight ? "is-tonight" : ""}" id="night-${escapeHtml(night.date)}">

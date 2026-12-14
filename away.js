@@ -1322,14 +1322,17 @@
         targets,
         weatherRecords
       );
-      const transients = evaluateTransients(
-        eveningYmd,
-        sunWin.astroStart,
-        sunWin.astroEnd,
-        moonInfo.illumPct,
-        obs,
-        tzName
-      );
+      const transients =
+        dayOffset === 0
+          ? evaluateTransients(
+              eveningYmd,
+              sunWin.astroStart,
+              sunWin.astroEnd,
+              moonInfo.illumPct,
+              obs,
+              tzName
+            )
+          : [];
 
       const deepSky = scoreDeepSky(
         darkWeather,
@@ -1378,7 +1381,7 @@
       );
 
       let lunarTarget = null;
-      if (includeLunarTarget) {
+      if (dayOffset === 0 && includeLunarTarget) {
         lunarTarget = {
           name: `The Moon (${moonInfo.phaseName})`,
           moonrise: formatHm(moonInfo.moonrise, tzName, eveningYmd),
@@ -1459,8 +1462,8 @@
           wind_kmh: round1(lunarWeather.wind_kmh),
           peak_rain_prob_pct: Math.round(lunarWeather.peak_rain_prob),
         },
-        targets: topTargets,
-        target_groups: targetGroups,
+        targets: dayOffset === 0 ? topTargets : [],
+        target_groups: dayOffset === 0 ? targetGroups : null,
         transients,
         lunar_target: lunarTarget,
       });

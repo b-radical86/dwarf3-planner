@@ -1096,12 +1096,16 @@ def build_forecast() -> dict[str, Any]:
             moon_info["illum_pct"],
             weather_records,
         )
-        transients = evaluate_transients(
-            evening_date,
-            sun_win["astro_start"],
-            sun_win["astro_end"],
-            moon_info["illum_pct"],
-            comets,
+        transients = (
+            evaluate_transients(
+                evening_date,
+                sun_win["astro_start"],
+                sun_win["astro_end"],
+                moon_info["illum_pct"],
+                comets,
+            )
+            if day_offset == 0
+            else []
         )
 
         deep_sky = score_deep_sky(
@@ -1155,7 +1159,7 @@ def build_forecast() -> dict[str, Any]:
         )
 
         lunar_target = None
-        if include_lunar_target:
+        if day_offset == 0 and include_lunar_target:
             lunar_target = {
                 "name": f"The Moon ({moon_info['phase_name']})",
                 "moonrise": format_hm(moon_info["moonrise"], evening_date),
@@ -1237,8 +1241,8 @@ def build_forecast() -> dict[str, Any]:
                     "wind_kmh": round(lunar_weather.wind_kmh, 1),
                     "peak_rain_prob_pct": round(lunar_weather.peak_rain_prob),
                 },
-                "targets": top_targets,
-                "target_groups": target_groups,
+                "targets": top_targets if day_offset == 0 else [],
+                "target_groups": target_groups if day_offset == 0 else None,
                 "transients": transients,
                 "lunar_target": lunar_target,
             }
