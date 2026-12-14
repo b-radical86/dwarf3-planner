@@ -1012,6 +1012,107 @@ body.red-night-vision .hour-rain {
   color: var(--text);
 }
 
+/* Grouped Deep-Sky Aspects & Transients */
+.target-groups-grid {
+  display: grid;
+  gap: 14px;
+}
+
+.target-group {
+  display: grid;
+  gap: 8px;
+}
+
+.target-group-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 4px 2px;
+  border-bottom: 1px dashed var(--border);
+}
+
+.target-group-title {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.target-group-hint {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.target-empty {
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+}
+
+.pill-beauty {
+  background: rgba(245, 158, 11, 0.14);
+  color: #fbbf24;
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+.pill-meteor {
+  background: rgba(56, 189, 248, 0.14);
+  color: #7dd3fc;
+  border-color: rgba(56, 189, 248, 0.35);
+}
+
+.pill-comet {
+  background: rgba(52, 211, 153, 0.14);
+  color: #6ee7b7;
+  border-color: rgba(52, 211, 153, 0.35);
+}
+
+.transients-section {
+  margin-top: 16px;
+}
+
+.transients-list {
+  display: grid;
+  gap: 8px;
+}
+
+.transient-item {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.transient-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.transient-title {
+  font-size: 0.88rem;
+  color: var(--text);
+}
+
+.transient-detail {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+body.night-vision .pill-beauty,
+body.night-vision .pill-meteor,
+body.night-vision .pill-comet {
+  background: rgba(255, 59, 48, 0.14);
+  color: #ff6b6b;
+  border-color: rgba(255, 59, 48, 0.35);
+}
+
 /* Footer */
 .site-footer {
   margin-top: 22px;

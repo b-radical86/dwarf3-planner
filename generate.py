@@ -14,7 +14,29 @@ from zoneinfo import ZoneInfo
 import ephem
 import requests
 
-MIN_ALTITUDE = 30  # Minimum target altitude in degrees to clear rooftops, trees & low atmosphere
+MIN_ALTITUDE = 30  # Primary East-facing minimum altitude (clear North, obstructed South)
+WEST_MIN_ALT = 45.0  # Secondary West-facing minimum altitude (overhead targets)
+LATE_CUTOFF_HOUR = 22
+LATE_CUTOFF_MINUTE = 30
+BUCKET_QUOTAS: list[tuple[str, str, str, int]] = [
+    ("east_prime", "east", "prime", 3),
+    ("west_prime", "west", "prime", 2),
+    ("east_late", "east", "late", 2),
+    ("west_late", "west", "late", 1),
+]
+MPC_COMET_URL = "https://minorplanetcenter.net/iau/Ephemerides/Comets/Soft03Cmt.txt"
+
+METEOR_SHOWERS: list[dict[str, Any]] = [
+    {"name": "Quadrantids", "start": (12, 28), "end": (1, 12), "peak": (1, 4), "zhr": 110, "ra": "15:20:00", "dec": "+49:00:00", "note": "Low northern radiant from Brisbane; best pre-dawn."},
+    {"name": "Eta Aquariids", "start": (4, 19), "end": (5, 28), "peak": (5, 6), "zhr": 50, "ra": "22:32:00", "dec": "-01:00:00", "note": "Prime Southern Hemisphere shower; fast meteors in East pre-dawn."},
+    {"name": "Southern Delta Aquariids", "start": (7, 12), "end": (8, 23), "peak": (7, 30), "zhr": 25, "ra": "22:40:00", "dec": "-16:00:00", "note": "High overhead/East after midnight; faint steady stream."},
+    {"name": "Perseids", "start": (7, 17), "end": (8, 24), "peak": (8, 13), "zhr": 100, "ra": "03:12:00", "dec": "+58:00:00", "note": "Very low on northern horizon from Brisbane; catch earthgrazers pre-dawn."},
+    {"name": "Orionids", "start": (10, 2), "end": (11, 7), "peak": (10, 21), "zhr": 20, "ra": "06:20:00", "dec": "+16:00:00", "note": "Fast Halley debris; rises in East after 11 PM."},
+    {"name": "Taurids", "start": (10, 10), "end": (11, 20), "peak": (11, 5), "zhr": 10, "ra": "03:40:00", "dec": "+15:00:00", "note": "Slow, bright fireballs; high in East/overhead."},
+    {"name": "Leonids", "start": (11, 6), "end": (11, 30), "peak": (11, 18), "zhr": 15, "ra": "10:08:00", "dec": "+22:00:00", "note": "Very fast meteors; East pre-dawn."},
+    {"name": "Puppid-Velids", "start": (12, 1), "end": (12, 15), "peak": (12, 7), "zhr": 10, "ra": "08:12:00", "dec": "-45:00:00", "note": "Southern sky shower; climbs high in East late night."},
+    {"name": "Geminids", "start": (12, 4), "end": (12, 20), "peak": (12, 14), "zhr": 120, "ra": "07:28:00", "dec": "+32:00:00", "note": "Year's richest shower; rises NE late evening, peaks ~2 AM."},
+]
 
 LOCATION_NAME = "Brisbane, Australia"
 LATITUDE = -27.4698
@@ -133,6 +155,167 @@ def evaluate_mosaic(size_arcmin: tuple[int, int]) -> tuple[bool, str | None]:
 
 def recommended_filter(category: str) -> str:
     return "Duo-Band" if category.startswith("Emission") else "Astro (VIS)"
+
+
+def east_floor_deg(az_deg: float, base_floor: float = MIN_ALTITUDE) -> float:
+    """East horizon floor: 30° clear North-to-SE, ramping to 45° at due South (180°) for southern obstruction."""
+    if az_deg <= 135.0:
+        return float(base_floor)
+    return float(base_floor) + (45.0 - float(base_floor)) * ((az_deg - 135.0) / 45.0)
+
+
+def is_aspect_visible(alt_deg: float, az_deg: float, aspect: str) -> bool:
+    if aspect == "east":
+        return 0.0 <= az_deg < 180.0 and alt_deg >= east_floor_deg(az_deg)
+    return 180.0 <= az_deg < 360.0 and alt_deg >= WEST_MIN_ALT
+
+
+def compass_dir(az_deg: float) -> str:
+    dirs = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"]
+    return dirs[int((az_deg + 11.25) // 22.5) % 16]
+
+
+def dwarf3_framing_bonus(size_arcmin: tuple[int, int]) -> float:
+    major = max(size_arcmin)
+    if 20 <= major <= 150:
+        return 8.0
+    if 10 <= major < 20 or 150 < major <= 300:
+        return 4.0
+    return 0.0
+
+
+def fetch_bright_comets() -> list[ephem.EllipticalBody]:
+    """Fetch active comet orbital elements from MPC (fail-safe; returns [] on error)."""
+    try:
+        resp = requests.get(MPC_COMET_URL, timeout=5)
+        resp.raise_for_status()
+    except Exception:
+        return []
+    comets: list[ephem.EllipticalBody] = []
+    for line in resp.text.splitlines():
+        s = line.strip()
+        if not s or s.startswith("#"):
+            continue
+        try:
+            comets.append(ephem.readdb(s))
+        except Exception:
+            continue
+    return comets
+
+
+def _in_mmdd_window(d: date, start_mmdd: tuple[int, int], end_mmdd: tuple[int, int]) -> bool:
+    cur = (d.month, d.day)
+    if start_mmdd <= end_mmdd:
+        return start_mmdd <= cur <= end_mmdd
+    return cur >= start_mmdd or cur <= end_mmdd
+
+
+def _days_from_peak(d: date, peak_mmdd: tuple[int, int]) -> int:
+    best = 999
+    for yr in (d.year - 1, d.year, d.year + 1):
+        try:
+            pk = date(yr, peak_mmdd[0], peak_mmdd[1])
+            diff = abs((d - pk).days)
+            if diff < best:
+                best = diff
+        except ValueError:
+            continue
+    return best
+
+
+def evaluate_transients(
+    evening_date: date,
+    astro_start: datetime,
+    astro_end: datetime,
+    moon_illum_pct: float,
+    comets: list[ephem.EllipticalBody],
+) -> list[dict[str, Any]]:
+    transients: list[dict[str, Any]] = []
+    if astro_end <= astro_start:
+        return transients
+
+    obs = make_observer(horizon_deg="0", pressure=1010.0)
+    dark_times = sample_times(astro_start, astro_end, step_minutes=20)
+
+    # 1. Active Meteor Showers
+    for sh in METEOR_SHOWERS:
+        if not _in_mmdd_window(evening_date, sh["start"], sh["end"]):
+            continue
+        peak_dist = _days_from_peak(evening_date, sh["peak"])
+        radiant = ephem.FixedBody()
+        radiant._ra = sh["ra"]
+        radiant._dec = sh["dec"]
+        radiant._epoch = ephem.J2000
+        alts: list[float] = []
+        for dt in dark_times:
+            obs.date = to_ephem_date(dt)
+            radiant.compute(obs)
+            alts.append(math.degrees(float(radiant.alt)))
+        max_rad_alt = max(alts) if alts else -90.0
+        status = "Peak Night" if peak_dist <= 1 else ("Near Peak" if peak_dist <= 3 else "Active")
+        moon_note = "Dark moonless sky" if moon_illum_pct < 25 else ("Moderate moon" if moon_illum_pct < 60 else "Bright moon washes faint meteors")
+        transients.append({
+            "kind": "Meteor Shower",
+            "title": f"{sh['name']} ({status})",
+            "detail": f"ZHR ~{sh['zhr']} · Radiant max {round(max_rad_alt)}° · {moon_note}. {sh['note']}",
+            "priority": 1 if peak_dist <= 1 else (2 if peak_dist <= 3 else 4),
+        })
+
+    # 2. Bright Comets (mag <= 10.5 and clearing 25° during darkness)
+    best_comets: list[tuple[float, dict[str, Any]]] = []
+    for c_body in comets:
+        c_alts: list[tuple[float, float, datetime]] = []
+        c_mag = 99.0
+        for dt in dark_times:
+            obs.date = to_ephem_date(dt)
+            c_body.compute(obs)
+            alt = math.degrees(float(c_body.alt))
+            az = math.degrees(float(c_body.az))
+            c_mag = float(c_body.mag)
+            if c_mag > 10.5:
+                break
+            if alt >= 25.0:
+                c_alts.append((alt, az, dt))
+        if c_alts and c_mag <= 10.5:
+            pk_alt, pk_az, pk_dt = max(c_alts, key=lambda x: x[0])
+            aspect = "East" if pk_az < 180.0 else "West"
+            best_comets.append((
+                c_mag,
+                {
+                    "kind": "Comet",
+                    "title": f"Comet {c_body.name} (mag {c_mag:.1f})",
+                    "detail": f"Peaks {round(pk_alt)}° {compass_dir(pk_az)} ({aspect}) at {format_hm(pk_dt, evening_date)}.",
+                    "priority": 1,
+                },
+            ))
+    best_comets.sort(key=lambda x: x[0])
+    for _, item in best_comets[:2]:
+        transients.append(item)
+
+    # 3. Bright Planets well-placed in East (>=30°) or West (>=45°) during darkness
+    for p_name, p_body in [("Jupiter", ephem.Jupiter()), ("Saturn", ephem.Saturn()), ("Mars", ephem.Mars())]:
+        p_alts: list[tuple[float, float, datetime]] = []
+        p_mag = 99.0
+        for dt in dark_times:
+            obs.date = to_ephem_date(dt)
+            p_body.compute(obs)
+            alt = math.degrees(float(p_body.alt))
+            az = math.degrees(float(p_body.az))
+            p_mag = float(p_body.mag)
+            if is_aspect_visible(alt, az, "east") or is_aspect_visible(alt, az, "west"):
+                p_alts.append((alt, az, dt))
+        if len(p_alts) >= 2 and p_mag <= 1.2:
+            pk_alt, pk_az, pk_dt = max(p_alts, key=lambda x: x[0])
+            aspect = "East" if pk_az < 180.0 else "West"
+            transients.append({
+                "kind": "Planet",
+                "title": f"{p_name} (mag {p_mag:+.1f})",
+                "detail": f"Peaks {round(pk_alt)}° {compass_dir(pk_az)} ({aspect}) at {format_hm(pk_dt, evening_date)} — optional lunar/planetary video mode.",
+                "priority": 3,
+            })
+
+    transients.sort(key=lambda x: x["priority"])
+    return transients[:4]
 
 
 def compute_dso_obstruction(low: float, mid: float, high: float, total: float = 0.0) -> float:
@@ -547,13 +730,15 @@ def evaluate_targets(
     astro_end: datetime,
     moon_illum_pct: float,
     weather_records: list[dict[str, Any]],
-) -> tuple[list[dict[str, Any]], float | None]:
+) -> tuple[list[dict[str, Any]], dict[str, list[dict[str, Any]]], float | None]:
+    empty_groups = {key: [] for key, _, _, _ in BUCKET_QUOTAS}
     if astro_end <= astro_start:
-        return [], None
+        return [], empty_groups, None
 
     obs = make_observer(horizon_deg="0", pressure=1010.0)
     moon = ephem.Moon()
     dark_times = sample_times(astro_start, astro_end, step_minutes=5)
+    late_cutoff = datetime.combine(evening_date, time(LATE_CUTOFF_HOUR, LATE_CUTOFF_MINUTE), tzinfo=BRISBANE_TZ)
 
     # Precompute Moon altitudes and nearest hourly cloud obstruction at each dark sample
     dark_moon_alt: list[float] = []
@@ -565,11 +750,8 @@ def evaluate_targets(
         nearest_rec = min(weather_records, key=lambda r: abs((r["dt"] - dt).total_seconds()))
         dark_cloud.append(nearest_rec["eff_cloud"])
 
-    span_start = datetime.combine(evening_date, time(12, 0), tzinfo=BRISBANE_TZ) - timedelta(hours=6)
-    span_end = span_start + timedelta(hours=36)
-    span_times = sample_times(span_start, span_end, step_minutes=5)
+    bucket_candidates: dict[str, list[dict[str, Any]]] = {key: [] for key, _, _, _ in BUCKET_QUOTAS}
 
-    candidates: list[dict[str, Any]] = []
     for spec in TARGETS:
         body = ephem.FixedBody()
         body._ra = spec["ra"]
@@ -577,141 +759,153 @@ def evaluate_targets(
         body._epoch = ephem.J2000
 
         dark_alts: list[float] = []
+        dark_azs: list[float] = []
         dark_seps: list[float] = []
         for dt in dark_times:
             obs.date = to_ephem_date(dt)
             body.compute(obs)
             moon.compute(obs)
             dark_alts.append(math.degrees(float(body.alt)))
+            dark_azs.append(math.degrees(float(body.az)))
             dark_seps.append(math.degrees(float(ephem.separation(moon, body))))
 
-        above_idx = [i for i, a in enumerate(dark_alts) if a >= MIN_ALTITUDE]
-        dark_above_hours = len(above_idx) * (5.0 / 60.0)
-        if dark_above_hours < 1.0:
-            continue
-
-        peak_idx = max(above_idx, key=lambda i: dark_alts[i])
-        peak_alt = dark_alts[peak_idx]
-        peak_dt = dark_times[peak_idx]
-
-        # Best contiguous dark window up to 3h (36 samples) within contiguous above-MIN_ALTITUDE runs
-        runs: list[list[int]] = []
-        for idx in above_idx:
-            if not runs or idx != runs[-1][-1] + 1:
-                runs.append([idx])
-            else:
-                runs[-1].append(idx)
-        longest_run = max(runs, key=len)
-        win_len = min(len(longest_run), 36)
-        best_slice = longest_run[:win_len]
-        best_score = -1e9
-        for start_pos in range(len(longest_run) - win_len + 1):
-            sl = longest_run[start_pos : start_pos + win_len]
-            val = sum(
-                dark_alts[i]
-                - (12.0 * (moon_illum_pct / 100.0) if dark_moon_alt[i] > 0.0 else 0.0)
-                - 0.45 * dark_cloud[i]
-                for i in sl
-            )
-            if val > best_score:
-                best_score = val
-                best_slice = sl
-
-        win_start_dt = dark_times[best_slice[0]]
-        win_end_dt = dark_times[best_slice[-1]] + timedelta(minutes=5)
-        win_mid_idx = best_slice[len(best_slice) // 2]
-        win_moon_sep = round(dark_seps[win_mid_idx])
-        win_cloud_pct = round(sum(dark_cloud[i] for i in best_slice) / len(best_slice))
-        moon_up_in_win = any(dark_moon_alt[i] > 0.0 for i in best_slice)
-
-        # Simultaneous-up minimum Moon separation during dark hours (used for top-target penalty)
-        sim_seps = [
-            dark_seps[i]
-            for i in above_idx
-            if dark_moon_alt[i] > 0.0
-        ]
-        min_sim_sep = min(sim_seps) if sim_seps else None
-
-        # Rise & set crossings above MIN_ALTITUDE across the 36h span enclosing peak_dt
-        span_alts: list[float] = []
-        for dt in span_times:
-            obs.date = to_ephem_date(dt)
-            body.compute(obs)
-            span_alts.append(math.degrees(float(body.alt)))
-
-        center_idx = min(range(len(span_times)), key=lambda i: abs((span_times[i] - peak_dt).total_seconds()))
-        left_idx = center_idx
-        while left_idx > 0 and span_alts[left_idx - 1] >= MIN_ALTITUDE:
-            left_idx -= 1
-        right_idx = center_idx
-        while right_idx < len(span_times) - 1 and span_alts[right_idx + 1] >= MIN_ALTITUDE:
-            right_idx += 1
-
-        if left_idx == 0 and right_idx == len(span_times) - 1:
-            rise_dt = None
-            set_dt = None
-        else:
-            rise_dt = (
-                refine_crossing(body, obs, span_times[left_idx - 1], span_times[left_idx], rising=True)
-                if left_idx > 0
-                else span_times[0]
-            )
-            set_dt = (
-                refine_crossing(body, obs, span_times[right_idx], span_times[right_idx + 1], rising=False)
-                if right_idx < len(span_times) - 1
-                else span_times[-1]
-            )
-
-        is_emission = spec["category"].startswith("Emission")
-        if not moon_up_in_win:
-            moon_factor = 25.0
-        else:
-            moon_factor = 25.0 * min(1.0, win_moon_sep / 120.0)
-            if win_moon_sep < 30:
-                moon_factor -= 20.0 * ((30.0 - win_moon_sep) / 30.0) * (moon_illum_pct / 100.0)
-            if is_emission:
-                moon_factor += 8.0 * (moon_illum_pct / 100.0)
-
-        rank_score = (
-            (peak_alt - MIN_ALTITUDE) * 1.2
-            + min(12.0, dark_above_hours * 4.0)
-            + moon_factor
-            + 15.0 * (1.0 - win_cloud_pct / 100.0)
-        )
+        beauty = float(spec.get("beauty_score", 7))
+        framing_pts = dwarf3_framing_bonus(spec["size_arcmin"])
         mosaic_rec, mosaic_label = evaluate_mosaic(spec["size_arcmin"])
+        is_emission = spec["category"].startswith("Emission")
 
-        candidates.append(
-            {
-                "rank_score": rank_score,
-                "min_sim_sep": min_sim_sep,
-                "data": {
-                    "name": spec["name"],
+        for bucket_key, aspect, session_kind, _ in BUCKET_QUOTAS:
+            slot_idx = [
+                i
+                for i, dt in enumerate(dark_times)
+                if (
+                    (session_kind == "prime" and dt < late_cutoff)
+                    or (session_kind == "late" and dt >= late_cutoff)
+                )
+                and is_aspect_visible(dark_alts[i], dark_azs[i], aspect)
+            ]
+            slot_hours = len(slot_idx) * (5.0 / 60.0)
+            if slot_hours < 0.5:
+                continue
+
+            # Contiguous runs within this (aspect, session) slot
+            runs: list[list[int]] = []
+            for idx in slot_idx:
+                if not runs or idx != runs[-1][-1] + 1:
+                    runs.append([idx])
+                else:
+                    runs[-1].append(idx)
+            longest_run = max(runs, key=len)
+            if len(longest_run) < 6:
+                continue
+
+            win_len = min(len(longest_run), 36)
+            best_slice = longest_run[:win_len]
+            best_win_val = -1e9
+            for start_pos in range(len(longest_run) - win_len + 1):
+                sl = longest_run[start_pos : start_pos + win_len]
+                val = sum(
+                    dark_alts[i]
+                    - (12.0 * (moon_illum_pct / 100.0) if dark_moon_alt[i] > 0.0 else 0.0)
+                    - 0.45 * dark_cloud[i]
+                    for i in sl
+                )
+                if val > best_win_val:
+                    best_win_val = val
+                    best_slice = sl
+
+            win_start_dt = dark_times[best_slice[0]]
+            win_end_dt = dark_times[best_slice[-1]] + timedelta(minutes=5)
+            win_mid_idx = best_slice[len(best_slice) // 2]
+            win_moon_sep = round(dark_seps[win_mid_idx])
+            win_cloud_pct = round(sum(dark_cloud[i] for i in best_slice) / len(best_slice))
+            moon_up_in_win = any(dark_moon_alt[i] > 0.0 for i in best_slice)
+
+            peak_idx = max(slot_idx, key=lambda i: dark_alts[i])
+            peak_alt = dark_alts[peak_idx]
+            peak_dt = dark_times[peak_idx]
+            mid_az = dark_azs[win_mid_idx]
+
+            sim_seps = [dark_seps[i] for i in slot_idx if dark_moon_alt[i] > 0.0]
+            min_sim_sep = min(sim_seps) if sim_seps else None
+
+            if not moon_up_in_win:
+                moon_factor = 25.0
+            else:
+                moon_factor = 25.0 * min(1.0, win_moon_sep / 120.0)
+                if win_moon_sep < 30:
+                    moon_factor -= 20.0 * ((30.0 - win_moon_sep) / 30.0) * (moon_illum_pct / 100.0)
+                if is_emission:
+                    moon_factor += 8.0 * (moon_illum_pct / 100.0)
+
+            floor_for_slot = east_floor_deg(mid_az) if aspect == "east" else WEST_MIN_ALT
+            south_penalty = -6.0 if (aspect == "east" and mid_az > 145.0) else 0.0
+            visibility_score = (
+                min(35.0, max(0.0, (peak_alt - floor_for_slot) * 0.9))
+                + min(15.0, slot_hours * 6.0)
+                + moon_factor
+                + 15.0 * (1.0 - win_cloud_pct / 100.0)
+                + south_penalty
+            )
+            beauty_pts = beauty * 2.5 + framing_pts
+            rank_score = visibility_score + beauty_pts
+
+            bucket_candidates[bucket_key].append(
+                {
+                    "rank_score": rank_score,
+                    "min_sim_sep": min_sim_sep,
                     "catalog_id": spec["catalog_id"],
-                    "category": spec["category"],
-                    "size_arcmin": f"{spec['size_arcmin'][0]}'x{spec['size_arcmin'][1]}'",
-                    "magnitude": spec["magnitude"],
-                    "recommended_filter": recommended_filter(spec["category"]),
-                    "starting_point": spec["starting_point"],
-                    "mosaic_recommended": mosaic_rec,
-                    "mosaic_label": mosaic_label,
-                    "rise_above_min": format_hm(rise_dt, evening_date) if rise_dt else f"Always ≥{MIN_ALTITUDE}°",
-                    "set_below_min": format_hm(set_dt, evening_date) if set_dt else f"Always ≥{MIN_ALTITUDE}°",
-                    "peak_alt_deg": round(peak_alt, 1),
-                    "peak_time": format_hm(peak_dt, evening_date),
-                    "best_window": f"{format_hm(win_start_dt)} – {format_hm(win_end_dt)}",
-                    "best_window_start_iso": win_start_dt.isoformat(),
-                    "best_window_end_iso": win_end_dt.isoformat(),
-                    "window_cloud_pct": win_cloud_pct,
-                    "moon_separation_deg": win_moon_sep,
-                    "dark_hours_above_min": round(dark_above_hours, 1),
-                },
-            }
-        )
+                    "data": {
+                        "name": spec["name"],
+                        "catalog_id": spec["catalog_id"],
+                        "category": spec["category"],
+                        "size_arcmin": f"{spec['size_arcmin'][0]}'x{spec['size_arcmin'][1]}'",
+                        "magnitude": spec["magnitude"],
+                        "beauty_score": int(beauty),
+                        "visibility_score": round(visibility_score),
+                        "aspect": "East" if aspect == "east" else "West",
+                        "session": "Prime (<10:30 PM)" if session_kind == "prime" else "Late (10:30 PM+)",
+                        "azimuth_deg": round(mid_az),
+                        "compass": compass_dir(mid_az),
+                        "recommended_filter": recommended_filter(spec["category"]),
+                        "starting_point": spec["starting_point"],
+                        "mosaic_recommended": mosaic_rec,
+                        "mosaic_label": mosaic_label,
+                        "rise_above_min": format_hm(dark_times[slot_idx[0]], evening_date),
+                        "set_below_min": format_hm(dark_times[slot_idx[-1]] + timedelta(minutes=5), evening_date),
+                        "peak_alt_deg": round(peak_alt, 1),
+                        "peak_time": format_hm(peak_dt, evening_date),
+                        "best_window": f"{format_hm(win_start_dt)} – {format_hm(win_end_dt)}",
+                        "best_window_start_iso": win_start_dt.isoformat(),
+                        "best_window_end_iso": win_end_dt.isoformat(),
+                        "window_cloud_pct": win_cloud_pct,
+                        "moon_separation_deg": win_moon_sep,
+                        "dark_hours_above_min": round(slot_hours, 1),
+                    },
+                }
+            )
 
-    candidates.sort(key=lambda item: item["rank_score"], reverse=True)
-    top_targets = [c["data"] for c in candidates[:3]]
-    top_sim_sep = candidates[0]["min_sim_sep"] if candidates else None
-    return top_targets, top_sim_sep
+    target_groups: dict[str, list[dict[str, Any]]] = {}
+    used_ids: set[str] = set()
+    all_selected: list[dict[str, Any]] = []
+
+    for bucket_key, _, _, quota in BUCKET_QUOTAS:
+        cands = sorted(bucket_candidates[bucket_key], key=lambda item: item["rank_score"], reverse=True)
+        picked: list[dict[str, Any]] = []
+        for c in cands:
+            if c["catalog_id"] in used_ids:
+                continue
+            picked.append(c)
+            used_ids.add(c["catalog_id"])
+            if len(picked) >= quota:
+                break
+        target_groups[bucket_key] = [c["data"] for c in picked]
+        all_selected.extend(picked)
+
+    all_selected.sort(key=lambda item: item["rank_score"], reverse=True)
+    top_targets = [c["data"] for c in all_selected[:3]]
+    top_sim_sep = all_selected[0]["min_sim_sep"] if all_selected else None
+    return top_targets, target_groups, top_sim_sep
 
 
 def apply_sky_gate(raw_score: int, eff_cloud: float, peak_rain_prob: float) -> tuple[int, int, str | None]:
@@ -876,6 +1070,7 @@ def build_forecast() -> dict[str, Any]:
     now_brisbane = datetime.now(BRISBANE_TZ)
     today = now_brisbane.date()
     weather_records = fetch_open_meteo()
+    comets = fetch_bright_comets()
 
     nights: list[dict[str, Any]] = []
     for day_offset in range(7):
@@ -894,12 +1089,19 @@ def build_forecast() -> dict[str, Any]:
             weather_records, moon_info["lunar_win_start"], moon_info["lunar_win_end"]
         )
 
-        top_targets, top_sim_sep = evaluate_targets(
+        top_targets, target_groups, top_sim_sep = evaluate_targets(
             evening_date,
             sun_win["astro_start"],
             sun_win["astro_end"],
             moon_info["illum_pct"],
             weather_records,
+        )
+        transients = evaluate_transients(
+            evening_date,
+            sun_win["astro_start"],
+            sun_win["astro_end"],
+            moon_info["illum_pct"],
+            comets,
         )
 
         deep_sky = score_deep_sky(
@@ -1036,6 +1238,8 @@ def build_forecast() -> dict[str, Any]:
                     "peak_rain_prob_pct": round(lunar_weather.peak_rain_prob),
                 },
                 "targets": top_targets,
+                "target_groups": target_groups,
+                "transients": transients,
                 "lunar_target": lunar_target,
             }
         )

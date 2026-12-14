@@ -125,6 +125,11 @@
     const mosaicBadge = target.mosaic_recommended
       ? `<span class="pill pill-mosaic">${escapeHtml(target.mosaic_label || "Mosaic recommended")}</span>`
       : "";
+    const beautyPill = target.beauty_score
+      ? `<span class="pill pill-beauty" title="DWARF 3 Beauty &amp; Framing">★ ${escapeHtml(target.beauty_score)}/10</span>`
+      : "";
+    const dirLabel = target.compass ? `${target.compass} (${target.azimuth_deg}°)` : "";
+    const windowLabel = target.aspect ? `${target.aspect} Window` : `Rise/Set ≥${minAlt}°`;
 
     return `
       <article class="target-item">
@@ -134,19 +139,100 @@
             <span class="target-id">${escapeHtml(target.catalog_id)}</span>
           </h4>
           <div class="target-pills">
+            ${beautyPill}
             <span class="pill ${typeClass}">${escapeHtml(target.category)}</span>
             <span class="pill pill-filter">Filter: ${escapeHtml(target.recommended_filter)}</span>
             ${mosaicBadge}
           </div>
         </div>
         <div class="target-specs">
-          <div class="target-spec-line">Rise/Set ≥${escapeHtml(minAlt)}°: <strong>${escapeHtml(target.rise_above_min)} – ${escapeHtml(target.set_below_min)}</strong></div>
-          <div class="target-spec-line">Peak Alt: <strong>${escapeHtml(target.peak_alt_deg)}°</strong> (${escapeHtml(target.peak_time)})</div>
+          <div class="target-spec-line">${escapeHtml(windowLabel)}: <strong>${escapeHtml(target.rise_above_min)} – ${escapeHtml(target.set_below_min)}</strong></div>
+          <div class="target-spec-line">Peak Alt: <strong>${escapeHtml(target.peak_alt_deg)}°</strong> (${escapeHtml(target.peak_time)}${dirLabel ? ` · ${escapeHtml(dirLabel)}` : ""})</div>
           <div class="target-spec-line">Best Window: <strong>${escapeHtml(target.best_window)}${target.window_cloud_pct !== undefined && target.window_cloud_pct !== null ? ` (${escapeHtml(target.window_cloud_pct)}% cld)` : ""}</strong></div>
           <div class="target-spec-line">Moon Sep: <strong>${escapeHtml(target.moon_separation_deg)}°</strong> · Size ${escapeHtml(target.size_arcmin)}</div>
         </div>
         <div class="starting-point">${escapeHtml(target.starting_point)}</div>
       </article>
+    `;
+  }
+
+  function renderTargetGroups(night, minAlt) {
+    const groups = night.target_groups;
+    if (!groups) {
+      const legacy =
+        night.targets && night.targets.length > 0
+          ? night.targets.map((t) => renderDeepSkyTarget(t, minAlt)).join("")
+          : `<p class="metric-sub">No catalog targets cleared ≥${escapeHtml(minAlt)}° for at least 1 hour during darkness.</p>`;
+      return `
+        <section aria-label="Top Deep-Sky Targets">
+          <h3 class="section-heading">Top Deep-Sky Targets (≥${escapeHtml(minAlt)}° Floor)</h3>
+          <div class="targets-list">${legacy}</div>
+        </section>
+      `;
+    }
+
+    const bucketDefs = [
+      { key: "east_prime", title: "East Facing · Prime (<10:30 PM)", hint: `≥${minAlt}° (clear N, S obstructed)` },
+      { key: "west_prime", title: "West Facing · Prime (<10:30 PM)", hint: `≥${Math.max(45, minAlt)}° overhead` },
+      { key: "east_late", title: "East Facing · Late Night (10:30 PM+)", hint: `≥${minAlt}° (clear N, S obstructed)` },
+      { key: "west_late", title: "West Facing · Late Night (10:30 PM+)", hint: `≥${Math.max(45, minAlt)}° overhead` },
+    ];
+
+    const blocks = bucketDefs
+      .map(({ key, title, hint }) => {
+        const items = groups[key] || [];
+        const body =
+          items.length > 0
+            ? items.map((t) => renderDeepSkyTarget(t, minAlt)).join("")
+            : `<p class="metric-sub target-empty">No catalog targets clear this aspect during astro darkness (${escapeHtml(night.twilight.astro_start)} – ${escapeHtml(night.twilight.astro_end)}).</p>`;
+        return `
+          <div class="target-group">
+            <div class="target-group-header">
+              <span class="target-group-title">${escapeHtml(title)}</span>
+              <span class="target-group-hint">${escapeHtml(hint)}</span>
+            </div>
+            <div class="targets-list">${body}</div>
+          </div>
+        `;
+      })
+      .join("");
+
+    return `
+      <section aria-label="Recommended Deep-Sky Targets">
+        <h3 class="section-heading">Deep-Sky Plan · Astro Dark ${escapeHtml(night.twilight.astro_start)} – ${escapeHtml(night.twilight.astro_end)}</h3>
+        <div class="target-groups-grid">${blocks}</div>
+      </section>
+    `;
+  }
+
+  function renderTransients(transients) {
+    if (!transients || transients.length === 0) {
+      return "";
+    }
+    const items = transients
+      .map((tr) => {
+        const kindClass =
+          tr.kind === "Comet"
+            ? "pill-comet"
+            : tr.kind === "Meteor Shower"
+            ? "pill-meteor"
+            : "pill-filter";
+        return `
+          <div class="transient-item">
+            <div class="transient-top">
+              <span class="pill ${kindClass}">${escapeHtml(tr.kind)}</span>
+              <strong class="transient-title">${escapeHtml(tr.title)}</strong>
+            </div>
+            <p class="transient-detail">${escapeHtml(tr.detail)}</p>
+          </div>
+        `;
+      })
+      .join("");
+    return `
+      <section aria-label="Transient Opportunities" class="transients-section">
+        <h3 class="section-heading">Meteor Showers, Comets &amp; Transients</h3>
+        <div class="transients-list">${items}</div>
+      </section>
     `;
   }
 
@@ -239,11 +325,8 @@
       ? `<span class="metric-sub">${escapeHtml(night.model_breakdown_text)}${rainSuffix}</span>`
       : "";
 
-    const targetsHtml =
-      night.targets && night.targets.length > 0
-        ? night.targets.map((t) => renderDeepSkyTarget(t, minAlt)).join("")
-        : `<p class="metric-sub">No catalog targets cleared ≥${escapeHtml(minAlt)}° for at least 1 hour during darkness.</p>`;
-
+    const targetGroupsHtml = renderTargetGroups(night, minAlt);
+    const transientsHtml = renderTransients(night.transients);
     const lunarTargetHtml = renderLunarTarget(night.lunar_target, night.moon);
 
     return `
@@ -329,10 +412,9 @@
           </div>
         </div>
 
-        <section aria-label="Top Deep-Sky Targets">
-          <h3 class="section-heading">Top Deep-Sky Targets (≥${escapeHtml(minAlt)}° Floor)</h3>
-          <div class="targets-list">${targetsHtml}</div>
-        </section>
+        ${targetGroupsHtml}
+
+        ${transientsHtml}
 
         ${lunarTargetHtml}
       </section>

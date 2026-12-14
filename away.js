@@ -819,10 +819,36 @@
     targets,
     weatherRecords
   ) {
+    const bucketQuotas = [
+      ["east_prime", "east", "prime", 3],
+      ["west_prime", "west", "prime", 2],
+      ["east_late", "east", "late", 2],
+      ["west_late", "west", "late", 1],
+    ];
+    const emptyGroups = { east_prime: [], west_prime: [], east_late: [], west_late: [] };
     if (astroEnd <= astroStart) {
-      return { topTargets: [], topSimSep: null };
+      return { topTargets: [], targetGroups: emptyGroups, topSimSep: null };
     }
 
+    const eastFloorDeg = (azDeg) =>
+      azDeg <= 135.0 ? minAltitudeDeg : minAltitudeDeg + (45.0 - minAltitudeDeg) * ((azDeg - 135.0) / 45.0);
+    const westMinAlt = Math.max(45.0, minAltitudeDeg);
+    const isAspectVisible = (altDeg, azDeg, aspect) =>
+      aspect === "east"
+        ? azDeg >= 0.0 && azDeg < 180.0 && altDeg >= eastFloorDeg(azDeg)
+        : azDeg >= 180.0 && azDeg < 360.0 && altDeg >= westMinAlt;
+    const compassDir = (azDeg) => {
+      const dirs = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
+      return dirs[Math.floor((azDeg + 11.25) / 22.5) % 16];
+    };
+    const framingBonus = (sizeArcmin) => {
+      const major = Math.max(sizeArcmin[0], sizeArcmin[1]);
+      if (major >= 20 && major <= 150) return 8.0;
+      if ((major >= 10 && major < 20) || (major > 150 && major <= 300)) return 4.0;
+      return 0.0;
+    };
+
+    const lateCutoffMs = localZonedToUtc(eveningYmd, 22, 30, tzName).getTime();
     const darkTimes = sampleTimes(astroStart, astroEnd, 5);
     const astroMid = new Date((astroStart.getTime() + astroEnd.getTime()) / 2);
 
@@ -848,11 +874,7 @@
       darkCloud.push(nearestRec ? nearestRec.eff_cloud : 0.0);
     }
 
-    const spanStart = new Date(noonUtc.getTime() - 6 * 3600000);
-    const spanEnd = new Date(spanStart.getTime() + 36 * 3600000);
-    const spanTimes = sampleTimes(spanStart, spanEnd, 5);
-
-    const candidates = [];
+    const bucketCandidates = { east_prime: [], west_prime: [], east_late: [], west_late: [] };
     for (const spec of targets) {
       Astronomy.DefineStar(
         Astronomy.Body.Star1,
@@ -863,188 +885,241 @@
       const starEq = Astronomy.Equator(Astronomy.Body.Star1, astroMid, obs, true, true);
 
       const darkAlts = [];
+      const darkAzs = [];
       const darkSeps = [];
-      const aboveIdx = [];
       for (let i = 0; i < darkTimes.length; i += 1) {
         const hor = Astronomy.Horizon(darkTimes[i], obs, starEq.ra, starEq.dec, "normal");
         darkAlts.push(hor.altitude);
+        darkAzs.push(hor.azimuth);
         darkSeps.push(Astronomy.AngleBetween(darkMoonEq[i].vec, starEq.vec));
-        if (hor.altitude >= minAltitudeDeg) {
-          aboveIdx.push(i);
+      }
+
+      const beauty = Number(spec.beauty_score || 7);
+      const fBonus = framingBonus(spec.size_arcmin);
+      const mosaic = evaluateMosaic(spec.size_arcmin);
+      const isEmission = String(spec.category || "").startsWith("Emission");
+
+      for (const [bucketKey, aspect, sessionKind] of bucketQuotas) {
+        const slotIdx = [];
+        for (let i = 0; i < darkTimes.length; i += 1) {
+          const tMs = darkTimes[i].getTime();
+          const inSession = sessionKind === "prime" ? tMs < lateCutoffMs : tMs >= lateCutoffMs;
+          if (inSession && isAspectVisible(darkAlts[i], darkAzs[i], aspect)) {
+            slotIdx.push(i);
+          }
         }
-      }
+        const slotHours = slotIdx.length * (5.0 / 60.0);
+        if (slotHours < 0.5) continue;
 
-      const darkAboveHours = aboveIdx.length * (5.0 / 60.0);
-      if (darkAboveHours < 1.0) {
-        continue;
-      }
-
-      let peakIdx = aboveIdx[0];
-      for (const idx of aboveIdx) {
-        if (darkAlts[idx] > darkAlts[peakIdx]) {
-          peakIdx = idx;
+        const runs = [];
+        for (const idx of slotIdx) {
+          if (runs.length === 0 || idx !== runs[runs.length - 1][runs[runs.length - 1].length - 1] + 1) {
+            runs.push([idx]);
+          } else {
+            runs[runs.length - 1].push(idx);
+          }
         }
-      }
-      const peakAlt = darkAlts[peakIdx];
-      const peakDt = darkTimes[peakIdx];
+        let longestRun = runs[0];
+        for (const r of runs) {
+          if (r.length > longestRun.length) longestRun = r;
+        }
+        if (longestRun.length < 6) continue;
 
-      const runs = [];
-      for (const idx of aboveIdx) {
-        if (runs.length === 0 || idx !== runs[runs.length - 1][runs[runs.length - 1].length - 1] + 1) {
-          runs.push([idx]);
+        const winLen = Math.min(longestRun.length, 36);
+        let bestSlice = longestRun.slice(0, winLen);
+        let bestWinVal = -1e9;
+        for (let startPos = 0; startPos <= longestRun.length - winLen; startPos += 1) {
+          const sl = longestRun.slice(startPos, startPos + winLen);
+          let val = 0;
+          for (const i of sl) {
+            val +=
+              darkAlts[i] -
+              (darkMoonAlt[i] > 0.0 ? 12.0 * (moonIllumPct / 100.0) : 0.0) -
+              0.45 * darkCloud[i];
+          }
+          if (val > bestWinVal) {
+            bestWinVal = val;
+            bestSlice = sl;
+          }
+        }
+
+        const winStartDt = darkTimes[bestSlice[0]];
+        const winEndDt = new Date(darkTimes[bestSlice[bestSlice.length - 1]].getTime() + 5 * 60000);
+        const winMidIdx = bestSlice[Math.floor(bestSlice.length / 2)];
+        const winMoonSep = Math.round(darkSeps[winMidIdx]);
+
+        let cloudSum = 0;
+        let moonUpInWin = false;
+        for (const i of bestSlice) {
+          cloudSum += darkCloud[i];
+          if (darkMoonAlt[i] > 0.0) moonUpInWin = true;
+        }
+        const winCloudPct = Math.round(cloudSum / bestSlice.length);
+
+        let peakIdx = slotIdx[0];
+        for (const idx of slotIdx) {
+          if (darkAlts[idx] > darkAlts[peakIdx]) peakIdx = idx;
+        }
+        const peakAlt = darkAlts[peakIdx];
+        const peakDt = darkTimes[peakIdx];
+        const midAz = darkAzs[winMidIdx];
+
+        const simSeps = [];
+        for (const idx of slotIdx) {
+          if (darkMoonAlt[idx] > 0.0) simSeps.push(darkSeps[idx]);
+        }
+        const minSimSep = simSeps.length > 0 ? Math.min(...simSeps) : null;
+
+        let moonFactor;
+        if (!moonUpInWin) {
+          moonFactor = 25.0;
         } else {
-          runs[runs.length - 1].push(idx);
+          moonFactor = 25.0 * Math.min(1.0, winMoonSep / 120.0);
+          if (winMoonSep < 30) {
+            moonFactor -= 20.0 * ((30.0 - winMoonSep) / 30.0) * (moonIllumPct / 100.0);
+          }
+          if (isEmission) {
+            moonFactor += 8.0 * (moonIllumPct / 100.0);
+          }
         }
-      }
-      let longestRun = runs[0];
-      for (const r of runs) {
-        if (r.length > longestRun.length) {
-          longestRun = r;
-        }
-      }
 
-      const winLen = Math.min(longestRun.length, 36);
-      let bestSlice = longestRun.slice(0, winLen);
-      let bestScore = -1e9;
-      for (let startPos = 0; startPos <= longestRun.length - winLen; startPos += 1) {
-        const sl = longestRun.slice(startPos, startPos + winLen);
-        let val = 0;
-        for (const i of sl) {
-          val +=
-            darkAlts[i] -
-            (darkMoonAlt[i] > 0.0 ? 12.0 * (moonIllumPct / 100.0) : 0.0) -
-            0.45 * darkCloud[i];
-        }
-        if (val > bestScore) {
-          bestScore = val;
-          bestSlice = sl;
-        }
-      }
+        const floorForSlot = aspect === "east" ? eastFloorDeg(midAz) : westMinAlt;
+        const southPenalty = aspect === "east" && midAz > 145.0 ? -6.0 : 0.0;
+        const visibilityScore =
+          Math.min(35.0, Math.max(0.0, (peakAlt - floorForSlot) * 0.9)) +
+          Math.min(15.0, slotHours * 6.0) +
+          moonFactor +
+          15.0 * (1.0 - winCloudPct / 100.0) +
+          southPenalty;
+        const rankScore = visibilityScore + beauty * 2.5 + fBonus;
 
-      const winStartDt = darkTimes[bestSlice[0]];
-      const winEndDt = new Date(darkTimes[bestSlice[bestSlice.length - 1]].getTime() + 5 * 60000);
-      const winMidIdx = bestSlice[Math.floor(bestSlice.length / 2)];
-      const winMoonSep = Math.round(darkSeps[winMidIdx]);
-      let winCloudAcc = 0;
-      for (const i of bestSlice) {
-        winCloudAcc += darkCloud[i];
+        bucketCandidates[bucketKey].push({
+          rankScore,
+          minSimSep,
+          catalogId: spec.catalog_id,
+          data: {
+            name: spec.name,
+            catalog_id: spec.catalog_id,
+            category: spec.category,
+            size_arcmin: `${spec.size_arcmin[0]}'x${spec.size_arcmin[1]}'`,
+            magnitude: spec.magnitude,
+            beauty_score: Math.round(beauty),
+            visibility_score: Math.round(visibilityScore),
+            aspect: aspect === "east" ? "East" : "West",
+            session: sessionKind === "prime" ? "Prime (<10:30 PM)" : "Late (10:30 PM+)",
+            azimuth_deg: Math.round(midAz),
+            compass: compassDir(midAz),
+            recommended_filter: recommendedFilter(spec.category),
+            starting_point: spec.starting_point,
+            mosaic_recommended: mosaic.mosaic_recommended,
+            mosaic_label: mosaic.mosaic_label,
+            rise_above_min: formatHm(darkTimes[slotIdx[0]], tzName, eveningYmd),
+            set_below_min: formatHm(new Date(darkTimes[slotIdx[slotIdx.length - 1]].getTime() + 5 * 60000), tzName, eveningYmd),
+            peak_alt_deg: round1(peakAlt),
+            peak_time: formatHm(peakDt, tzName, eveningYmd),
+            best_window: `${formatHm(winStartDt, tzName)} – ${formatHm(winEndDt, tzName)}`,
+            best_window_start_iso: formatIsoWithOffset(winStartDt, tzName),
+            best_window_end_iso: formatIsoWithOffset(winEndDt, tzName),
+            window_cloud_pct: winCloudPct,
+            moon_separation_deg: winMoonSep,
+            dark_hours_above_min: round1(slotHours),
+          },
+        });
       }
-      const winCloudPct = Math.round(winCloudAcc / bestSlice.length);
-      const moonUpInWin = bestSlice.some((i) => darkMoonAlt[i] > 0.0);
+    }
 
-      let minSimSep = null;
-      for (const idx of aboveIdx) {
-        if (darkMoonAlt[idx] > 0.0) {
-          if (minSimSep === null || darkSeps[idx] < minSimSep) {
-            minSimSep = darkSeps[idx];
+    const targetGroups = {};
+    const usedIds = new Set();
+    const allSelected = [];
+    for (const [bucketKey, , , quota] of bucketQuotas) {
+      const cands = bucketCandidates[bucketKey].slice().sort((a, b) => b.rankScore - a.rankScore);
+      const picked = [];
+      for (const c of cands) {
+        if (usedIds.has(c.catalogId)) continue;
+        picked.push(c);
+        usedIds.add(c.catalogId);
+        if (picked.length >= quota) break;
+      }
+      targetGroups[bucketKey] = picked.map((c) => c.data);
+      allSelected.push(...picked);
+    }
+
+    allSelected.sort((a, b) => b.rankScore - a.rankScore);
+    const topTargets = allSelected.slice(0, 3).map((c) => c.data);
+    const topSimSep = allSelected.length > 0 ? allSelected[0].minSimSep : null;
+    return { topTargets, targetGroups, topSimSep };
+  }
+
+  function evaluateTransients(eveningYmd, astroStart, astroEnd, moonIllumPct, obs, tzName) {
+    if (astroEnd <= astroStart) return [];
+    const showers = [
+      { name: "Quadrantids", start: [12, 28], end: [1, 12], peak: [1, 4], zhr: 110, note: "Low northern radiant; best pre-dawn." },
+      { name: "Eta Aquariids", start: [4, 19], end: [5, 28], peak: [5, 6], zhr: 50, note: "Prime Southern Hemisphere shower; East pre-dawn." },
+      { name: "Southern Delta Aquariids", start: [7, 12], end: [8, 23], peak: [7, 30], zhr: 25, note: "High overhead/East after midnight." },
+      { name: "Perseids", start: [7, 17], end: [8, 24], peak: [8, 13], zhr: 100, note: "Very low on northern horizon; pre-dawn earthgrazers." },
+      { name: "Orionids", start: [10, 2], end: [11, 7], peak: [10, 21], zhr: 20, note: "Fast meteors; rises in East after 11 PM." },
+      { name: "Taurids", start: [10, 10], end: [11, 20], peak: [11, 5], zhr: 10, note: "Slow, bright fireballs; high in East/overhead." },
+      { name: "Leonids", start: [11, 6], end: [11, 30], peak: [11, 18], zhr: 15, note: "Very fast meteors; East pre-dawn." },
+      { name: "Puppid-Velids", start: [12, 1], end: [12, 15], peak: [12, 7], zhr: 10, note: "Southern sky shower; high in East late night." },
+      { name: "Geminids", start: [12, 4], end: [12, 20], peak: [12, 14], zhr: 120, note: "Year's richest shower; rises NE late evening, peaks ~2 AM." },
+    ];
+    const [, m, d] = eveningYmd.split("-").map(Number);
+    const cur = m * 100 + d;
+    const out = [];
+    for (const sh of showers) {
+      const sVal = sh.start[0] * 100 + sh.start[1];
+      const eVal = sh.end[0] * 100 + sh.end[1];
+      const inWin = sVal <= eVal ? cur >= sVal && cur <= eVal : cur >= sVal || cur <= eVal;
+      if (!inWin) continue;
+      const evDate = new Date(`${eveningYmd}T12:00:00Z`);
+      const yr = evDate.getUTCFullYear();
+      let minDiff = 999;
+      for (const y of [yr - 1, yr, yr + 1]) {
+        const pk = new Date(Date.UTC(y, sh.peak[0] - 1, sh.peak[1], 12, 0, 0));
+        const diff = Math.abs((evDate.getTime() - pk.getTime()) / 86400000);
+        if (diff < minDiff) minDiff = diff;
+      }
+      const status = minDiff <= 1.1 ? "Peak Night" : minDiff <= 3.1 ? "Near Peak" : "Active";
+      const moonNote = moonIllumPct < 25 ? "Dark moonless sky" : moonIllumPct < 60 ? "Moderate moon" : "Bright moon";
+      out.push({
+        kind: "Meteor Shower",
+        title: `${sh.name} (${status})`,
+        detail: `ZHR ~${sh.zhr} · ${moonNote}. ${sh.note}`,
+        priority: minDiff <= 1.1 ? 1 : minDiff <= 3.1 ? 2 : 4,
+      });
+    }
+    const darkSamples = sampleTimes(astroStart, astroEnd, 30);
+    for (const [pName, pBody] of [["Jupiter", Astronomy.Body.Jupiter], ["Saturn", Astronomy.Body.Saturn], ["Mars", Astronomy.Body.Mars]]) {
+      let bestAlt = -90;
+      let bestAz = 0;
+      let bestDt = null;
+      let visCount = 0;
+      for (const dt of darkSamples) {
+        const eq = Astronomy.Equator(pBody, dt, obs, true, true);
+        const hor = Astronomy.Horizon(dt, obs, eq.ra, eq.dec, "normal");
+        if ((hor.azimuth < 180 && hor.altitude >= 30) || (hor.azimuth >= 180 && hor.altitude >= 45)) {
+          visCount += 1;
+          if (hor.altitude > bestAlt) {
+            bestAlt = hor.altitude;
+            bestAz = hor.azimuth;
+            bestDt = dt;
           }
         }
       }
-
-      const spanAlts = spanTimes.map(
-        (dt) => Astronomy.Horizon(dt, obs, starEq.ra, starEq.dec, "normal").altitude
-      );
-      let centerIdx = 0;
-      let bestDtDist = Infinity;
-      const peakMs = peakDt.getTime();
-      for (let i = 0; i < spanTimes.length; i += 1) {
-        const dist = Math.abs(spanTimes[i].getTime() - peakMs);
-        if (dist < bestDtDist) {
-          bestDtDist = dist;
-          centerIdx = i;
+      if (visCount >= 2 && bestDt) {
+        const illum = Astronomy.Illumination(pBody, bestDt);
+        if (illum.mag <= 1.2) {
+          out.push({
+            kind: "Planet",
+            title: `${pName} (mag ${illum.mag >= 0 ? "+" : ""}${illum.mag.toFixed(1)})`,
+            detail: `Peaks ${Math.round(bestAlt)}° (${bestAz < 180 ? "East" : "West"}) at ${formatHm(bestDt, tzName, eveningYmd)} — optional planetary video mode.`,
+            priority: 3,
+          });
         }
       }
-
-      let leftIdx = centerIdx;
-      while (leftIdx > 0 && spanAlts[leftIdx - 1] >= minAltitudeDeg) {
-        leftIdx -= 1;
-      }
-      let rightIdx = centerIdx;
-      while (rightIdx < spanTimes.length - 1 && spanAlts[rightIdx + 1] >= minAltitudeDeg) {
-        rightIdx += 1;
-      }
-
-      let riseDt = null;
-      let setDt = null;
-      if (!(leftIdx === 0 && rightIdx === spanTimes.length - 1)) {
-        riseDt =
-          leftIdx > 0
-            ? refineCrossing(
-                obs,
-                starEq.ra,
-                starEq.dec,
-                spanTimes[leftIdx - 1],
-                spanTimes[leftIdx],
-                true,
-                minAltitudeDeg
-              )
-            : spanTimes[0];
-        setDt =
-          rightIdx < spanTimes.length - 1
-            ? refineCrossing(
-                obs,
-                starEq.ra,
-                starEq.dec,
-                spanTimes[rightIdx],
-                spanTimes[rightIdx + 1],
-                false,
-                minAltitudeDeg
-              )
-            : spanTimes[spanTimes.length - 1];
-      }
-
-      const isEmission = String(spec.category).startsWith("Emission");
-      let moonFactor;
-      if (!moonUpInWin) {
-        moonFactor = 25.0;
-      } else {
-        moonFactor = 25.0 * Math.min(1.0, winMoonSep / 120.0);
-        if (winMoonSep < 30) {
-          moonFactor -= 20.0 * ((30.0 - winMoonSep) / 30.0) * (moonIllumPct / 100.0);
-        }
-        if (isEmission) {
-          moonFactor += 8.0 * (moonIllumPct / 100.0);
-        }
-      }
-
-      const rankScore =
-        (peakAlt - minAltitudeDeg) * 1.2 +
-        Math.min(12.0, darkAboveHours * 4.0) +
-        moonFactor +
-        15.0 * (1.0 - winCloudPct / 100.0);
-      const mosaic = evaluateMosaic(spec.size_arcmin);
-
-      candidates.push({
-        rankScore,
-        minSimSep,
-        data: {
-          name: spec.name,
-          catalog_id: spec.catalog_id,
-          category: spec.category,
-          size_arcmin: `${spec.size_arcmin[0]}'x${spec.size_arcmin[1]}'`,
-          magnitude: spec.magnitude,
-          recommended_filter: recommendedFilter(spec.category),
-          starting_point: spec.starting_point,
-          mosaic_recommended: mosaic.mosaic_recommended,
-          mosaic_label: mosaic.mosaic_label,
-          rise_above_min: riseDt ? formatHm(riseDt, tzName, eveningYmd) : `Always ≥${minAltitudeDeg}°`,
-          set_below_min: setDt ? formatHm(setDt, tzName, eveningYmd) : `Always ≥${minAltitudeDeg}°`,
-          peak_alt_deg: round1(peakAlt),
-          peak_time: formatHm(peakDt, tzName, eveningYmd),
-          best_window: `${formatHm(winStartDt, tzName)} – ${formatHm(winEndDt, tzName)}`,
-          best_window_start_iso: formatIsoWithOffset(winStartDt, tzName),
-          best_window_end_iso: formatIsoWithOffset(winEndDt, tzName),
-          window_cloud_pct: winCloudPct,
-          moon_separation_deg: winMoonSep,
-          dark_hours_above_min: round1(darkAboveHours),
-        },
-      });
     }
-
-    candidates.sort((a, b) => b.rankScore - a.rankScore);
-    const topTargets = candidates.slice(0, 3).map((c) => c.data);
-    const topSimSep = candidates.length > 0 ? candidates[0].minSimSep : null;
-    return { topTargets, topSimSep };
+    out.sort((a, b) => a.priority - b.priority);
+    return out.slice(0, 4);
   }
 
   function applySkyGate(rawScore, effCloud, peakRainProb) {
@@ -1235,7 +1310,7 @@
         moonInfo.lunarWinEnd
       );
 
-      const { topTargets, topSimSep } = evaluateTargets(
+      const { topTargets, targetGroups, topSimSep } = evaluateTargets(
         eveningYmd,
         sunWin.noonUtc,
         sunWin.astroStart,
@@ -1246,6 +1321,14 @@
         minAlt,
         targets,
         weatherRecords
+      );
+      const transients = evaluateTransients(
+        eveningYmd,
+        sunWin.astroStart,
+        sunWin.astroEnd,
+        moonInfo.illumPct,
+        obs,
+        tzName
       );
 
       const deepSky = scoreDeepSky(
@@ -1377,6 +1460,8 @@
           peak_rain_prob_pct: Math.round(lunarWeather.peak_rain_prob),
         },
         targets: topTargets,
+        target_groups: targetGroups,
+        transients,
         lunar_target: lunarTarget,
       });
     }
